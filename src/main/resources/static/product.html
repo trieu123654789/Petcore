@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <title>Sản phẩm — PetCore</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Xem chi tiết sản phẩm thú cưng — Chính hãng, giao nhanh, tư vấn AI miễn phí tại PetCore.">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+  <link rel="stylesheet" type="text/css" href="css/vendor.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+  <style>
+    /* ============================================================
+       PRODUCT DETAIL PAGE — extends PetCore Premium tokens (style.css)
+       Namespaced with "pdp-" so nothing here collides with index.html
+       ============================================================ */
+
+    .pdp-wrap {
+      padding: 40px 0 90px;
+    }
+
+    /* Breadcrumb */
+    .pdp-breadcrumb {
+      font-size: .82rem;
+      color: var(--stone);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      flex-wrap: wrap;
+    }
+
+    .pdp-breadcrumb a {
+      color: var(--stone);
+      text-decoration: none;
+      transition: color .2s;
+    }
+
+    .pdp-breadcrumb a:hover {
+      color: var(--copper);
+    }
+
+    .pdp-breadcrumb .sep {
+      color: var(--stone-soft);
+    }
+
+    .pdp-breadcrumb .current {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Gallery */
+    .pdp-gallery {
+      display: flex;
+      gap: 14px;
+    }
+
+    .pdp-thumbs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .pdp-thumb {
+      width: 74px;
+      height: 74px;
+      border-radius: 14px;
+      border: 2px solid var(--line);
+      background: var(--paper-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      cursor: pointer;
+      transition: all .2s var(--ease);
+    }
+
+    .pdp-thumb:hover {
+      border-color: var(--copper-soft);
+    }
+
+    .pdp-thumb.active {
+      border-color: var(--copper);
+      background: var(--paper-deep);
+    }
+
+    .pdp-main-img {
+      flex: 1;
+      aspect-ratio: 1/1;
+      border-radius: var(--radius-lg);
+      background: var(--paper-deep);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7rem;
+    }
+
+    .pdp-tag-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .pdp-tag-box {
+      flex: 1;
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .pdp-tag-box .ic {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .pdp-tag-box .lbl {
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .pdp-tag-box .lbl.copper {
+      color: var(--copper);
+    }
+
+    .pdp-tag-box .lbl.sage {
+      color: var(--sage);
+    }
+
+    /* Info column */
+    .pdp-chip-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pdp-chip {
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+      padding: .3rem .8rem;
+      border-radius: 50px;
+    }
+
+    .pdp-chip.copper {
+      background: rgba(184, 112, 63, .12);
+      color: var(--copper);
+    }
+
+    .pdp-chip.sage {
+      background: rgba(91, 107, 77, .14);
+      color: var(--sage);
+    }
+
+    .pdp-title {
+      font-family: var(--display-font);
+      font-weight: 400;
+      font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+      line-height: 1.28;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .pdp-rating-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .pdp-stars {
+      color: #f39c12;
+      font-size: 1.05rem;
+    }
+
+    .pdp-rating-count {
+      font-size: .82rem;
+      color: var(--stone);
+    }
+
+    .pdp-verified {
+      background: rgba(91, 107, 77, .14);
+      color: var(--sage);
+      border-radius: 50px;
+      padding: .2rem .8rem;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .pdp-price-box {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 26px;
+    }
+
+    .pdp-price-now {
+      font-family: var(--display-font);
+      font-style: italic;
+      font-size: 2.1rem;
+      color: var(--copper);
+      line-height: 1;
+    }
+
+    .pdp-price-old {
+      font-size: 1rem;
+      color: var(--stone);
+      text-decoration: line-through;
+    }
+
+    .pdp-discount {
+      background: var(--copper);
+      color: #fff;
+      border-radius: 8px;
+      padding: .25rem .7rem;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .pdp-price-note {
+      margin-top: 12px;
+      font-size: .8rem;
+      color: var(--stone);
+    }
+
+    .pdp-price-note strong {
+      color: var(--copper-deep);
+    }
+
+    .pdp-option-label {
+      font-family: var(--body-font);
+      font-weight: 700;
+      font-size: .74rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--stone);
+      margin-bottom: 12px;
+    }
+
+    .pdp-opt-btn {
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: .55rem 1.1rem;
+      font-size: .82rem;
+      font-weight: 600;
+      background: var(--paper-soft);
+      color: var(--ink);
+      font-family: var(--body-font);
+      cursor: pointer;
+      text-align: center;
+      transition: all .2s var(--ease);
+      line-height: 1.4;
+    }
+
+    .pdp-opt-btn small {
+      display: block;
+      font-weight: 500;
+      color: var(--stone);
+      font-size: .72rem;
+    }
+
+    .pdp-opt-btn:hover {
+      border-color: var(--copper-soft);
+    }
+
+    .pdp-opt-btn.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .pdp-opt-btn.active small {
+      color: rgba(247, 241, 230, .65);
+    }
+
+    .pdp-qty-box {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      width: fit-content;
+    }
+
+    .pdp-qty-btn {
+      width: 42px;
+      height: 44px;
+      border: none;
+      background: var(--paper-soft);
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s;
+      color: var(--ink);
+    }
+
+    .pdp-qty-btn:hover {
+      background: var(--paper-deep);
+      color: var(--copper);
+    }
+
+    .pdp-qty-input {
+      width: 52px;
+      height: 44px;
+      border: none;
+      border-left: 1.5px solid var(--line);
+      border-right: 1.5px solid var(--line);
+      text-align: center;
+      font-family: var(--body-font);
+      font-size: .92rem;
+      font-weight: 700;
+      background: var(--paper-soft);
+    }
+
+    .pdp-qty-input:focus {
+      outline: none;
+    }
+
+    .pdp-benefits {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+      margin-top: 4px;
+    }
+
+    .pdp-benefit-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .84rem;
+      color: var(--stone);
+    }
+
+    .pdp-benefit-item iconify-icon {
+      color: var(--copper);
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .pdp-benefit-item a {
+      color: var(--copper);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .pdp-benefit-item a:hover {
+      color: var(--copper-deep);
+    }
+
+    .pdp-feed-guide {
+      background: rgba(184, 112, 63, .06);
+      border: 1px solid rgba(184, 112, 63, .25);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 24px;
+    }
+
+    .pdp-feed-guide-title {
+      font-weight: 700;
+      font-size: .82rem;
+      color: var(--copper);
+      margin-bottom: 12px;
+    }
+
+    .pdp-feed-cell {
+      background: var(--paper-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .pdp-feed-cell .num {
+      font-family: var(--display-font);
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: var(--copper);
+    }
+
+    .pdp-feed-cell .lbl {
+      font-size: .76rem;
+      color: var(--stone);
+    }
+
+    .pdp-feed-guide p {
+      font-size: .82rem;
+      color: var(--stone);
+      margin-top: 12px;
+    }
+
+    .pdp-feed-guide a {
+      color: var(--copper);
+      font-weight: 600;
+    }
+
+    /* Tabs */
+    .pdp-tab-nav {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .pdp-tab-btn {
+      padding: .9rem 1.4rem;
+      border: none;
+      background: none;
+      font-family: var(--body-font);
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--stone);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all .2s var(--ease);
+    }
+
+    .pdp-tab-btn.active,
+    .pdp-tab-btn:hover {
+      color: var(--copper);
+      border-bottom-color: var(--copper);
+    }
+
+    .pdp-info-card {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .pdp-info-card h5 {
+      font-family: var(--body-font);
+      font-weight: 700;
+      font-size: .85rem;
+      margin-bottom: 14px;
+    }
+
+    .pdp-info-table {
+      width: 100%;
+      font-size: .84rem;
+      border-collapse: collapse;
+    }
+
+    .pdp-info-table tr {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .pdp-info-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .pdp-info-table td {
+      padding: 9px 0;
+    }
+
+    .pdp-info-table td:first-child {
+      color: var(--stone);
+    }
+
+    .pdp-info-table td:last-child {
+      font-weight: 600;
+      text-align: right;
+      color: var(--ink);
+    }
+
+    .pdp-nutri-bar {
+      height: 6px;
+      background: var(--paper-deep);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .pdp-nutri-fill {
+      height: 100%;
+      background: var(--copper);
+      border-radius: 3px;
+    }
+
+    .pdp-nutri-table {
+      width: 100%;
+      font-size: .84rem;
+      border-collapse: collapse;
+    }
+
+    .pdp-nutri-table th {
+      background: var(--paper-deep);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 10px 14px;
+      text-align: left;
+    }
+
+    .pdp-nutri-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--stone);
+    }
+
+    /* Reviews */
+    .pdp-review-summary {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      text-align: center;
+    }
+
+    .pdp-big-rating {
+      font-family: var(--display-font);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 3.6rem;
+      color: var(--copper);
+      line-height: 1;
+    }
+
+    .pdp-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .8rem;
+      margin-bottom: 7px;
+      color: var(--stone);
+    }
+
+    .pdp-bar {
+      flex: 1;
+      height: 7px;
+      background: var(--paper-deep);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .pdp-bar-fill {
+      height: 100%;
+      background: var(--copper);
+      border-radius: 4px;
+    }
+
+    .pdp-review-card {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+
+    .pdp-reviewer-name {
+      font-weight: 700;
+      font-size: .9rem;
+      color: var(--ink);
+    }
+
+    .pdp-review-date {
+      font-size: .74rem;
+      color: var(--stone);
+    }
+
+    .pdp-verified-purchase {
+      background: rgba(91, 107, 77, .14);
+      color: var(--sage);
+      font-size: .68rem;
+      font-weight: 700;
+      padding: .2rem .6rem;
+      border-radius: 50px;
+    }
+
+    .pdp-review-text {
+      font-size: .84rem;
+      color: var(--stone);
+      line-height: 1.75;
+      margin-top: 10px;
+    }
+
+    /* FAQ */
+    .pdp-faq-item {
+      border: 1px solid var(--line);
+      background: var(--paper-soft);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    .pdp-faq-item h6 {
+      font-weight: 700;
+      font-size: .88rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .pdp-faq-item p {
+      font-size: .82rem;
+      color: var(--stone);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .pdp-faq-item a,
+    .pdp-review-text a {
+      color: var(--copper);
+      font-weight: 600;
+    }
+
+    .pdp-ai-card {
+      background: var(--espresso);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      text-align: center;
+    }
+
+    .pdp-ai-card .ic {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    .pdp-ai-card h6 {
+      color: var(--paper);
+      font-weight: 700;
+      font-size: .92rem;
+      margin-bottom: 8px;
+    }
+
+    .pdp-ai-card p {
+      color: rgba(247, 241, 230, .6);
+      font-size: .82rem;
+      margin-bottom: 16px;
+    }
+
+    /* Related */
+    .pdp-related-cat {
+      font-size: .7rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pdp-related-cat.copper {
+      color: var(--copper);
+    }
+
+    .pdp-related-cat.sage {
+      color: var(--sage);
+    }
+
+    .pdp-related-img {
+      height: 150px;
+      background: var(--paper-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+    }
+
+    @media (max-width: 767px) {
+      .pdp-gallery {
+        flex-direction: column-reverse;
+      }
+
+      .pdp-thumbs {
+        flex-direction: row;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SVG Sprites -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <defs>
+      <symbol id="arrow-right" viewBox="0 0 24 24">
+        <path fill="currentColor"
+          d="M17.92 11.62a1 1 0 0 0-.21-.33l-5-5a1 1 0 0 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1 1 0 0 0 0 1.42a1 1 0 0 0 1.42 0l5-5a1 1 0 0 0 .21-.33a1 1 0 0 0 0-.76Z" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- OFFCANVAS: CART -->
+  <div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="offcanvasCart">
+    <div class="offcanvas-header px-3 pt-3 pb-2 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <h6 class="fw-bold mb-0">Giỏ hàng</h6>
+        <span class="cart-count-badge" style="display:none;">0</span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-3 d-flex flex-column">
+      <div class="cart-items-list flex-grow-1" id="cart-items-list">
+        <div class="text-center py-5 text-muted"><iconify-icon icon="mdi:cart-outline" style="font-size:2.5rem;opacity:.3;"></iconify-icon><p class="mt-2 small mb-0">Giỏ hàng trống</p></div>
+      </div>
+      <div class="cart-total-row" id="cart-total-row" style="display:none;">
+        <span class="fw-semibold">Tạm tính</span>
+        <span class="cart-total-price fw-bold" id="cart-total-price">0đ</span>
+      </div>
+      <a href="checkout.html" class="waggy-btn waggy-btn-primary w-100 mt-3" id="checkout-btn" style="display:none;">Thanh toán</a>
+      <a href="#" class="waggy-btn waggy-btn-ghost w-100 mt-2" data-bs-dismiss="offcanvas">Tiếp tục mua sắm</a>
+    </div>
+  </div>
+
+  <!-- OFFCANVAS: MOBILE NAV -->
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar">
+    <div class="offcanvas-header px-4">
+      <img src="images/logo 2.png" alt="PetCore" style="height:40px;">
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-4">
+      <ul class="mobile-nav-list list-unstyled">
+        <li><a href="index.html" class="mobile-nav-link">Trang chủ</a></li>
+        <li><a href="shop.html" class="mobile-nav-link active">Cửa hàng</a></li>
+        <li><a href="chatbot.html" class="mobile-nav-link">Tư vấn AI</a></li>
+        <li><a href="dashboard.html" class="mobile-nav-link">Hồ sơ sức khỏe</a></li>
+        <li><a href="about.html" class="mobile-nav-link">Giới thiệu</a></li>
+      </ul>
+      <hr>
+      <div class="d-flex gap-3 mt-3">
+        <a href="login.html" class="icon-action-btn" data-auth-account><iconify-icon icon="healthicons:person"
+            class="fs-5"></iconify-icon></a>
+        <a href="wishlist.html" class="icon-action-btn" data-auth-wishlist><iconify-icon icon="mdi:heart-outline" class="fs-5"></iconify-icon></a>
+        <a href="#" class="icon-action-btn" data-auth-cart data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart">
+          <iconify-icon icon="mdi:cart-outline" class="fs-5"></iconify-icon>
+          <span class="cart-badge-xs">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header id="main-header">
+    <div class="container-xl">
+      <div class="header-inner">
+        <a href="index.html" class="header-logo">
+          <img src="images/logo 2.png" alt="PetCore Logo" style="max-height:46px;">
+        </a>
+
+        <div class="header-search-pill d-none d-lg-flex">
+          <iconify-icon icon="tabler:search" class="search-pill-icon"></iconify-icon>
+          <input type="text" placeholder="Tìm sản phẩm, thương hiệu...">
+        </div>
+
+        <nav class="header-nav d-none d-lg-flex align-items-center gap-1">
+          <a href="index.html" class="header-nav-link">Trang chủ</a>
+          <a href="shop.html" class="header-nav-link active">Cửa hàng</a>
+          <a href="chatbot.html" class="header-nav-link">Tư vấn AI</a>
+          <a href="dashboard.html" class="header-nav-link">Hồ sơ sức khỏe</a>
+          <a href="about.html" class="header-nav-link">Giới thiệu</a>
+        </nav>
+
+        <div class="header-icons d-flex align-items-center gap-2">
+          <a href="login.html" class="icon-action-btn d-none d-lg-flex" title="Tài khoản" data-auth-account>
+            <iconify-icon icon="healthicons:person" class="fs-5"></iconify-icon>
+          </a>
+          <a href="wishlist.html" class="icon-action-btn d-none d-lg-flex" title="Yêu thích" data-auth-wishlist>
+            <iconify-icon icon="mdi:heart-outline" class="fs-5"></iconify-icon>
+          </a>
+          <a href="#" class="icon-action-btn d-none d-lg-flex" title="Thông báo" id="notif-bell" onclick="PetCoreNotif.toggle();return false;" style="position:relative;">
+            <iconify-icon icon="mdi:bell-outline" class="fs-5"></iconify-icon>
+            <span id="notif-badge" style="display:none;background:var(--copper);position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;font-size:11px;line-height:18px;text-align:center;color:#fff;border-radius:50%;padding:0 4px;font-weight:600;pointer-events:none;">0</span>
+          </a>
+          <a href="#" class="icon-action-btn cart-trigger" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart"
+            title="Giỏ hàng" data-auth-cart>
+            <iconify-icon icon="mdi:cart-outline" class="fs-5"></iconify-icon>
+            <span class="cart-badge-float">0</span>
+          </a>
+          <button class="icon-action-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
+            id="mobile-menu-btn">
+            <iconify-icon icon="tabler:menu-2" class="fs-5"></iconify-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRODUCT DETAIL -->
+  <div class="container pdp-wrap">
+
+    <nav class="pdp-breadcrumb">
+      <a href="index.html">Trang chủ</a><span class="sep">›</span>
+      <a href="shop.html">Cửa hàng</a><span class="sep">›</span>
+      <a href="shop.html">Thức ăn Chó</a><span class="sep">›</span>
+      <span class="current">Royal Canin Medium Adult</span>
+    </nav>
+
+    <div class="row g-5">
+
+      <!-- Gallery -->
+      <div class="col-lg-5">
+        <div class="pdp-gallery">
+          <div class="pdp-thumbs">
+            <div class="pdp-thumb active" onclick="changeImg(this, '🐕')">🐕</div>
+            <div class="pdp-thumb" onclick="changeImg(this, '📦')">📦</div>
+            <div class="pdp-thumb" onclick="changeImg(this, '🏷️')">🏷️</div>
+            <div class="pdp-thumb" onclick="changeImg(this, '🥩')">🥩</div>
+          </div>
+          <div class="flex-grow-1">
+            <div class="pdp-main-img" id="mainImg">🐕</div>
+          </div>
+        </div>
+        <div class="pdp-tag-row">
+          <div class="pdp-tag-box">
+            <div class="ic">🏆</div>
+            <div class="lbl copper">Bán chạy nhất</div>
+          </div>
+          <div class="pdp-tag-box">
+            <div class="ic">✅</div>
+            <div class="lbl sage">Đã kiểm duyệt</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="col-lg-7">
+        <div class="pdp-chip-row">
+          <span class="pdp-chip copper">🐶 Thức ăn Chó</span>
+          <span class="pdp-chip sage">Royal Canin</span>
+        </div>
+
+        <h1 class="pdp-title">Royal Canin Medium Adult 21 — Thức ăn hạt khô cho chó tầm vóc vừa</h1>
+
+        <div class="pdp-rating-row">
+          <span class="pdp-stars" id="pdp-stars">★★★★★</span>
+          <span class="pdp-rating-count" id="pdp-rating-count">Đang tải đánh giá...</span>
+          <span class="pdp-verified">✓ Chính hãng</span>
+        </div>
+
+        <div class="pdp-price-box">
+          <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="pdp-price-now">285.000đ</div>
+            <div class="pdp-price-old">320.000đ</div>
+            <div class="pdp-discount">-11%</div>
+          </div>
+          <div class="pdp-price-note">🏷️ Tiết kiệm: <strong>35.000đ</strong> · 🚚 Miễn phí vận chuyển từ 500.000đ</div>
+        </div>
+
+        <div class="mb-4">
+          <div class="pdp-option-label">Số lượng</div>
+          <div class="d-flex gap-3 align-items-center flex-wrap">
+            <div class="pdp-qty-box">
+              <button class="pdp-qty-btn" onclick="changeQty(-1)">−</button>
+              <input class="pdp-qty-input" type="number" value="1" min="1" id="qty">
+              <button class="pdp-qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+            <button class="waggy-btn waggy-btn-primary waggy-btn-lg">🛒 Thêm vào giỏ hàng</button>
+            <button class="icon-action-btn" style="width:52px;height:52px;border:1.5px solid var(--line);"
+              title="Yêu thích" id="wishlistBtn" onclick="toggleWishlist()">
+              <iconify-icon icon="mdi:heart-outline" class="fs-5" id="wishlistIcon"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="pdp-benefits">
+          <div class="pdp-benefit-item">
+            <iconify-icon icon="tabler:truck"></iconify-icon>
+            <span>Miễn phí vận chuyển cho đơn hàng từ 500.000đ</span>
+          </div>
+          <div class="pdp-benefit-item">
+            <iconify-icon icon="tabler:refresh"></iconify-icon>
+            <span>Đổi trả miễn phí trong 30 ngày nếu sản phẩm lỗi</span>
+          </div>
+          <div class="pdp-benefit-item">
+            <iconify-icon icon="tabler:shield-check"></iconify-icon>
+            <span>Hàng chính hãng 100% — Cam kết hoàn tiền nếu không đúng</span>
+          </div>
+          <div class="pdp-benefit-item">
+            <iconify-icon icon="tabler:message-chatbot"></iconify-icon>
+            <a href="chatbot.html">Hỏi bác sĩ thú y AI về sản phẩm này →</a>
+          </div>
+        </div>
+
+        <div class="pdp-feed-guide">
+          <div class="pdp-feed-guide-title">📊 Khẩu phần ăn gợi ý</div>
+          <div class="row g-2 text-center">
+            <div class="col-4">
+              <div class="pdp-feed-cell">
+                <div class="num">160g</div>
+                <div class="lbl">Chó 10kg</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="pdp-feed-cell">
+                <div class="num">240g</div>
+                <div class="lbl">Chó 15kg</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="pdp-feed-cell">
+                <div class="num">310g</div>
+                <div class="lbl">Chó 20kg</div>
+              </div>
+            </div>
+          </div>
+          <p>💡 <a href="chatbot.html">Tính khẩu phần chính xác cho thú cưng của bạn →</a></p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="container mb-5">
+    <div class="pdp-tab-nav">
+      <button class="pdp-tab-btn active" onclick="showTab('desc', this)">Mô tả sản phẩm</button>
+      <button class="pdp-tab-btn" onclick="showTab('nutrition', this)">Thành phần dinh dưỡng</button>
+      <button class="pdp-tab-btn" onclick="showTab('reviews', this)">Đánh giá (312)</button>
+      <button class="pdp-tab-btn" onclick="showTab('faq', this)">Câu hỏi thường gặp</button>
+    </div>
+
+    <!-- Description -->
+    <div id="tab-desc">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <h4 class="section-heading mb-3" style="font-size:1.5rem;">Về sản phẩm <span class="highlight-copper">Royal
+              Canin</span> Medium Adult 21</h4>
+          <p class="lead-muted mb-3" style="font-size:.92rem;line-height:1.85;">Royal Canin Medium Adult 21 là thức ăn
+            hạt khô được nghiên cứu và phát triển đặc biệt cho chó tầm vóc vừa (từ 11–25kg) trong độ tuổi trưởng thành
+            (1–7 tuổi). Công thức dinh dưỡng được thiết kế để duy trì cân nặng lý tưởng và hỗ trợ hệ miễn dịch.</p>
+          <p class="lead-muted mb-3" style="font-size:.92rem;line-height:1.85;">Với hơn 55 năm kinh nghiệm trong lĩnh
+            vực dinh dưỡng thú cưng, Royal Canin đã phát triển công thức đặc biệt giúp:</p>
+          <ul style="color:var(--stone);font-size:.9rem;line-height:2.1;padding-left:20px;">
+            <li>Duy trì cơ bắp khỏe mạnh với hàm lượng protein cao chất lượng</li>
+            <li>Hỗ trợ tiêu hóa với chất xơ prebiotics</li>
+            <li>Tăng cường hệ miễn dịch với vitamin và khoáng chất thiết yếu</li>
+            <li>Giảm mùi phân nhờ công thức đặc biệt</li>
+            <li>Chăm sóc răng miệng với hạt có hình dạng và kết cấu đặc biệt</li>
+          </ul>
+        </div>
+        <div class="col-lg-4">
+          <div class="pdp-info-card">
+            <h5>Thông tin sản phẩm</h5>
+            <table class="pdp-info-table">
+              <tr>
+                <td>Thương hiệu</td>
+                <td>Royal Canin</td>
+              </tr>
+              <tr>
+                <td>Xuất xứ</td>
+                <td>Pháp</td>
+              </tr>
+              <tr>
+                <td>Loại thú</td>
+                <td>Chó</td>
+              </tr>
+              <tr>
+                <td>Cân nặng phù hợp</td>
+                <td>11–25kg</td>
+              </tr>
+              <tr>
+                <td>Độ tuổi</td>
+                <td>1–7 tuổi</td>
+              </tr>
+              <tr>
+                <td>Hạn sử dụng</td>
+                <td>18 tháng</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nutrition -->
+    <div id="tab-nutrition" style="display:none;">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <h5 class="mb-4" style="font-weight:700;font-size:.95rem;">Thành phần dinh dưỡng (%)</h5>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-2" style="font-size:.84rem;"><span
+                style="color:var(--stone);">Protein thô</span><strong>21%</strong></div>
+            <div class="pdp-nutri-bar">
+              <div class="pdp-nutri-fill" style="width:42%;"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-2" style="font-size:.84rem;"><span
+                style="color:var(--stone);">Chất béo thô</span><strong>12%</strong></div>
+            <div class="pdp-nutri-bar">
+              <div class="pdp-nutri-fill" style="width:24%;"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-2" style="font-size:.84rem;"><span
+                style="color:var(--stone);">Chất xơ thô</span><strong>1.7%</strong></div>
+            <div class="pdp-nutri-bar">
+              <div class="pdp-nutri-fill" style="width:3.4%;"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-2" style="font-size:.84rem;"><span
+                style="color:var(--stone);">Độ ẩm</span><strong>10%</strong></div>
+            <div class="pdp-nutri-bar">
+              <div class="pdp-nutri-fill" style="width:20%;"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-2" style="font-size:.84rem;"><span
+                style="color:var(--stone);">Tro thô</span><strong>6.5%</strong></div>
+            <div class="pdp-nutri-bar">
+              <div class="pdp-nutri-fill" style="width:13%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <h5 class="mb-4" style="font-weight:700;font-size:.95rem;">Thành phần chính</h5>
+          <table class="pdp-nutri-table">
+            <tr>
+              <th>Nguyên liệu</th>
+              <th>Tỷ lệ</th>
+            </tr>
+            <tr>
+              <td>Ngũ cốc tổng hợp</td>
+              <td>45%</td>
+            </tr>
+            <tr>
+              <td>Thịt gia cầm &amp; phụ phẩm</td>
+              <td>26%</td>
+            </tr>
+            <tr>
+              <td>Protein thực vật</td>
+              <td>12%</td>
+            </tr>
+            <tr>
+              <td>Chất béo từ động vật</td>
+              <td>8%</td>
+            </tr>
+            <tr>
+              <td>Rau củ &amp; trái cây</td>
+              <td>5%</td>
+            </tr>
+            <tr>
+              <td>Khoáng chất &amp; Vitamin</td>
+              <td>4%</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews -->
+    <div id="tab-reviews" style="display:none;">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="pdp-review-summary">
+            <div class="pdp-big-rating" id="pdp-big-rating">-</div>
+            <div class="pdp-stars" id="pdp-review-stars" style="font-size:1.2rem;margin:10px 0;">☆☆☆☆☆</div>
+            <div style="font-size:.82rem;color:var(--stone);margin-bottom:16px;" id="pdp-review-count">0 đánh giá</div>
+            <div id="pdp-rating-bars">
+              <div class="pdp-bar-row"><span style="min-width:28px;">5★</span><div class="pdp-bar"><div class="pdp-bar-fill" id="bar-5" style="width:0%;"></div></div><span style="min-width:28px;text-align:right;" id="bar-5-count">0</span></div>
+              <div class="pdp-bar-row"><span style="min-width:28px;">4★</span><div class="pdp-bar"><div class="pdp-bar-fill" id="bar-4" style="width:0%;"></div></div><span style="min-width:28px;text-align:right;" id="bar-4-count">0</span></div>
+              <div class="pdp-bar-row"><span style="min-width:28px;">3★</span><div class="pdp-bar"><div class="pdp-bar-fill" id="bar-3" style="width:0%;"></div></div><span style="min-width:28px;text-align:right;" id="bar-3-count">0</span></div>
+              <div class="pdp-bar-row"><span style="min-width:28px;">2★</span><div class="pdp-bar"><div class="pdp-bar-fill" id="bar-2" style="width:0%;"></div></div><span style="min-width:28px;text-align:right;" id="bar-2-count">0</span></div>
+              <div class="pdp-bar-row"><span style="min-width:28px;">1★</span><div class="pdp-bar"><div class="pdp-bar-fill" id="bar-1" style="width:0%;"></div></div><span style="min-width:28px;text-align:right;" id="bar-1-count">0</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div id="review-list"><p style="color:var(--stone)">Đang tải đánh giá...</p></div>
+          <div id="review-form-container" style="display:none;margin-top:1.5rem;">
+            <h6 style="font-family:var(--display-font);font-weight:500;margin-bottom:1rem;">Viết đánh giá của bạn</h6>
+            <div class="form-group" style="margin-bottom:.75rem;">
+              <label style="font-size:.85rem;">Đánh giá sao</label>
+              <div id="review-stars-input" style="font-size:1.5rem;cursor:pointer;color:#ccc;display:flex;gap:2px;">
+                <span data-star="1" style="transition:color .15s;">☆</span>
+                <span data-star="2" style="transition:color .15s;">☆</span>
+                <span data-star="3" style="transition:color .15s;">☆</span>
+                <span data-star="4" style="transition:color .15s;">☆</span>
+                <span data-star="5" style="transition:color .15s;">☆</span>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:.75rem;">
+              <textarea id="review-comment" class="form-control" rows="3" placeholder="Chia sẻ trải nghiệm của bạn..." style="border:1px solid #e0d6c8;border-radius:10px;"></textarea>
+            </div>
+            <button class="waggy-btn waggy-btn-primary" onclick="submitReview()" style="padding:.6rem 1.5rem;">Gửi đánh giá</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div id="tab-faq" style="display:none;">
+      <div class="row g-3">
+        <div class="col-lg-8">
+          <div class="pdp-faq-item">
+            <h6>🐾 Chó của tôi đang ăn loại thức ăn khác, có thể chuyển sang Royal Canin ngay không?</h6>
+            <p>Không nên chuyển đổi đột ngột. Nên trộn dần trong 7–10 ngày: ngày 1–3 trộn 25% mới + 75% cũ, ngày 4–6
+              trộn 50/50, ngày 7–10 trộn 75% mới + 25% cũ, sau đó dùng hoàn toàn. Bạn cũng có thể hỏi <a
+                href="chatbot.html">chatbot AI thú y</a> để được tư vấn chi tiết hơn.</p>
+          </div>
+          <div class="pdp-faq-item">
+            <h6>📏 Làm sao biết khẩu phần ăn phù hợp cho chó của tôi?</h6>
+            <p>Khẩu phần phụ thuộc vào cân nặng, độ tuổi và mức độ hoạt động. Tham khảo bảng trên bao bì hoặc sử dụng <a
+                href="chatbot.html">công cụ tính khẩu phần AI</a> của PetCore để có kết quả chính xác nhất.</p>
+          </div>
+          <div class="pdp-faq-item">
+            <h6>🔄 Sản phẩm có hàng giả không? Làm sao kiểm tra?</h6>
+            <p>PetCore chỉ nhập hàng chính hãng từ nhà phân phối ủy quyền của Royal Canin tại Việt Nam. Mỗi sản phẩm có
+              tem phụ tiếng Việt và mã QR kiểm tra nguồn gốc.</p>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="pdp-ai-card">
+            <div class="ic">🤖</div>
+            <h6>Còn thắc mắc?</h6>
+            <p>Bác sĩ thú y AI của chúng tôi luôn sẵn sàng tư vấn 24/7</p>
+            <a href="chatbot.html" class="waggy-btn waggy-btn-primary w-100">💬 Chat với AI ngay</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATED PRODUCTS -->
+  <section class="section-pad bg-paper-soft" id="relatedProducts">
+    <div class="container">
+      <div class="section-row-header">
+        <div>
+          <div class="section-eyebrow">Có thể bạn cũng thích</div>
+          <h2 class="section-heading mb-0">Sản phẩm <span class="highlight-copper">liên quan</span></h2>
+        </div>
+        <a href="shop.html" class="waggy-btn waggy-btn-outline">Xem tất cả →</a>
+      </div>
+      <div class="row g-4 mt-2">
+        <div class="col-6 col-lg-3">
+          <div class="pcard">
+            <div class="pcard-img-wrap pdp-related-img">🐕</div>
+            <div class="pcard-body">
+              <div class="pdp-related-cat copper">Thức ăn Chó</div>
+              <a href="product.html" class="pcard-name">Pedigree Adult Beef &amp; Vegetables</a>
+              <div class="pcard-stars">★★★★☆ <span class="pcard-review-count">(89)</span></div>
+              <div class="pcard-footer">
+                <span class="pcard-price">185.000đ</span>
+                <button class="pcard-add-btn"><iconify-icon icon="mdi:cart-plus"></iconify-icon> Thêm</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="pcard">
+            <div class="pcard-img-wrap pdp-related-img">🦮</div>
+            <div class="pcard-body">
+              <div class="pdp-related-cat copper">Thức ăn Chó</div>
+              <a href="product.html" class="pcard-name">Purina Pro Plan Sensitive</a>
+              <div class="pcard-stars">★★★★★ <span class="pcard-review-count">(156)</span></div>
+              <div class="pcard-footer">
+                <span class="pcard-price">350.000đ</span>
+                <button class="pcard-add-btn"><iconify-icon icon="mdi:cart-plus"></iconify-icon> Thêm</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="pcard">
+            <div class="pcard-img-wrap pdp-related-img">💊</div>
+            <div class="pcard-body">
+              <div class="pdp-related-cat sage">Sức khỏe</div>
+              <a href="product.html" class="pcard-name">Nexgard Spectra Phòng Ve Rận</a>
+              <div class="pcard-stars">★★★★★ <span class="pcard-review-count">(312)</span></div>
+              <div class="pcard-footer">
+                <span class="pcard-price">420.000đ</span>
+                <button class="pcard-add-btn"><iconify-icon icon="mdi:cart-plus"></iconify-icon> Thêm</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="pcard">
+            <div class="pcard-img-wrap pdp-related-img">🦴</div>
+            <div class="pcard-body">
+              <div class="pdp-related-cat copper">Đồ chơi</div>
+              <a href="product.html" class="pcard-name">Xương gặm cao su tự nhiên</a>
+              <div class="pcard-stars">★★★★☆ <span class="pcard-review-count">(56)</span></div>
+              <div class="pcard-footer">
+                <span class="pcard-price">75.000đ</span>
+                <button class="pcard-add-btn"><iconify-icon icon="mdi:cart-plus"></iconify-icon> Thêm</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="footer-dark">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <img src="images/logo 2.png" alt="PetCore" class="footer-brand-logo">
+          <p class="footer-brand-desc">Nền tảng thú cưng thông minh — dinh dưỡng, phong cách &amp; niềm vui, trọn vẹn bằng tình yêu.
+          </p>
+          <div class="footer-social-row">
+            <a href="#" class="fsoc-btn" aria-label="Facebook"><iconify-icon icon="ri:facebook-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="Instagram"><iconify-icon
+                icon="ri:instagram-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="Twitter"><iconify-icon icon="ri:twitter-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="YouTube"><iconify-icon icon="ri:youtube-fill"></iconify-icon></a>
+          </div>
+        </div>
+
+        <div class="footer-links-col">
+          <h5 class="footer-col-title">Liên kết nhanh</h5>
+          <ul class="footer-link-list">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="shop.html">Cửa hàng</a></li>
+            <li><a href="chatbot.html">Tư vấn AI</a></li>
+            <li><a href="account.html">Tài khoản</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h5 class="footer-col-title">Hỗ trợ</h5>
+          <ul class="footer-link-list">
+            <li><a href="about.html">Câu hỏi thường gặp</a></li>
+            <li><a href="checkout.html">Thanh toán</a></li>
+            <li><a href="account.html">Đổi trả &amp; Hoàn tiền</a></li>
+            <li><a href="shop.html">Vận chuyển</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-nl-col">
+          <h5 class="footer-col-title">Bản tin PetCore</h5>
+          <p class="footer-brand-desc">Nhận ưu đãi và sản phẩm mới hàng tuần qua email.</p>
+          <div class="footer-nl-input">
+            <input type="email" placeholder="Email của bạn" aria-label="Email">
+            <button type="button" aria-label="Đăng ký">
+              <iconify-icon icon="tabler:send"></iconify-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <span>© 2026 PetCore. Nền tảng thú cưng thông minh.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/jquery-1.11.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+    crossorigin="anonymous"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/notifications.js"></script>
+
+  <script>
+    if (window.PetCoreAuth) PetCoreAuth.renderHeaderAuthState();
+    /* ── Helpers ── */
+    function esc(s) {
+      var d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+    function fmtPrice(v) {
+      return Number(v).toLocaleString('vi-VN') + 'đ';
+    }
+    function extractData(r) { return r.data || r.content || r.products || r; }
+    function extractItems(r) {
+      var d = extractData(r);
+      if (Array.isArray(d)) return d;
+      if (d.items) return d.items;
+      if (d.cartItems) return d.cartItems;
+      return [];
+    }
+
+    /* ── Tab / qty / thumb / option-btn / sticky ── */
+    function changeImg(el, emoji) {
+      document.querySelectorAll('.pdp-thumb').forEach(function (t) { t.classList.remove('active'); });
+      el.classList.add('active');
+      var main = document.getElementById('mainImg');
+      if (main.querySelector('img')) {
+        main.innerHTML = '';
+        main.textContent = emoji;
+      } else {
+        main.textContent = emoji;
+      }
+    }
+    function changeQty(d) {
+      var input = document.getElementById('qty');
+      var v = parseInt(input.value) + d;
+      if (v < 1) v = 1;
+      input.value = v;
+    }
+    var isWishlisted = false;
+    async function toggleWishlist() {
+      if (!window.PetCoreAuth || !PetCoreAuth.isLoggedIn()) {
+        window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.href);
+        return;
+      }
+      var icon = document.getElementById('wishlistIcon');
+      try {
+        if (isWishlisted) {
+          var res = await PetCoreAuth.apiFetch('/wishlist/' + productId, { method: 'DELETE' });
+          if (res && res.success) {
+            isWishlisted = false;
+            icon.setAttribute('icon', 'mdi:heart-outline');
+            icon.style.color = '';
+            PetCoreAuth.showToast('Đã xóa khỏi danh sách yêu thích', 'success');
+          } else {
+            PetCoreAuth.showToast(res?.message || 'Lỗi khi xóa', 'error');
+          }
+        } else {
+          var res = await PetCoreAuth.apiFetch('/wishlist/' + productId, { method: 'POST' });
+          if (res && res.success) {
+            isWishlisted = true;
+            icon.setAttribute('icon', 'mdi:heart');
+            icon.style.color = '#e74c3c';
+            PetCoreAuth.showToast('Đã thêm vào danh sách yêu thích', 'success');
+          } else {
+            PetCoreAuth.showToast(res?.message || 'Lỗi khi thêm', 'error');
+          }
+        }
+      } catch (err) {
+        console.error('Wishlist error:', err);
+        PetCoreAuth.showToast(err.message || 'Lỗi khi cập nhật yêu thích', 'error');
+      }
+    }
+    async function checkWishlist() {
+      if (!window.PetCoreAuth || !PetCoreAuth.isLoggedIn()) return;
+      try {
+        var res = await PetCoreAuth.apiFetch('/wishlist/check/' + productId);
+        if (res && res.success && res.data && res.data.inWishlist) {
+          isWishlisted = true;
+          var icon = document.getElementById('wishlistIcon');
+          if (icon) { icon.setAttribute('icon', 'mdi:heart'); icon.style.color = '#e74c3c'; }
+        }
+      } catch (e) {}
+    }
+    function showTab(tab, btn) {
+      document.querySelectorAll('[id^="tab-"]').forEach(function (t) { t.style.display = 'none'; });
+      document.querySelectorAll('.pdp-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      document.getElementById('tab-' + tab).style.display = 'block';
+      btn.classList.add('active');
+    }
+    document.querySelectorAll('.pdp-opt-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        this.parentElement.querySelectorAll('.pdp-opt-btn').forEach(function (b) { b.classList.remove('active'); });
+        this.classList.add('active');
+      });
+    });
+    var hdr = document.getElementById('main-header');
+    window.addEventListener('scroll', function () {
+      hdr.classList.toggle('hdr-scrolled', window.scrollY > 70);
+    }, { passive: true });
+
+    /* ── Dynamic product loading ── */
+    (function () {
+      var productId = new URLSearchParams(window.location.search).get('id') || '1';
+      var emojiPlaceholders = ['🐕', '🐈', '🦮', '🐈‍⬛', '🦴', '💊', '🥩', '📦', '🏷️', '🐾'];
+
+      function randomEmoji() {
+        return emojiPlaceholders[Math.floor(Math.random() * emojiPlaceholders.length)];
+      }
+
+      function setGalleryImages(imgUrl, images) {
+        var thumbs = document.querySelectorAll('.pdp-thumb');
+        var mainImg = document.getElementById('mainImg');
+        var galleryImages = [];
+
+        if (images && images.length > 0) {
+          images.sort(function(a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
+          galleryImages = images.map(function(img) { return img.imageUrl; });
+        } else if (imgUrl) {
+          galleryImages = [imgUrl];
+        }
+
+        if (galleryImages.length > 0) {
+          var primaryUrl = galleryImages[0];
+          mainImg.innerHTML = '<img src="' + esc(primaryUrl) + '" alt="Sản phẩm" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';
+
+          thumbs.forEach(function (t, i) {
+            var src = galleryImages[i] || galleryImages[0];
+            t.innerHTML = '<img src="' + esc(src) + '" alt="Ảnh ' + (i + 1) + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';
+            t.onclick = function () {
+              document.querySelectorAll('.pdp-thumb').forEach(function (x) { x.classList.remove('active'); });
+              t.classList.add('active');
+              mainImg.innerHTML = '<img src="' + esc(src) + '" alt="Sản phẩm" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">';
+            };
+          });
+
+          if (galleryImages.length < thumbs.length) {
+            for (var i = galleryImages.length; i < thumbs.length; i++) {
+              thumbs[i].style.display = 'none';
+            }
+          }
+        } else {
+          var emojis = [randomEmoji(), randomEmoji(), randomEmoji(), randomEmoji()];
+          mainImg.textContent = emojis[0];
+          thumbs.forEach(function (t, i) {
+            t.textContent = emojis[i] || emojis[0];
+            t.style.display = '';
+          });
+        }
+      }
+
+      function renderNutritionTab(nutritionInfoStr) {
+        var container = document.getElementById('tab-nutrition');
+        if (!container) return;
+        if (!nutritionInfoStr) {
+          container.innerHTML = '<div class="text-center py-4" style="color:var(--stone);"><p>Chưa có thông tin dinh dưỡng cho sản phẩm này.</p></div>';
+          return;
+        }
+        var info;
+        try { info = JSON.parse(nutritionInfoStr); } catch (e) {
+          container.innerHTML = '<div class="text-center py-4" style="color:var(--stone);"><p>Chưa có thông tin dinh dưỡng cho sản phẩm này.</p></div>';
+          return;
+        }
+        var html = '';
+        if (info.nutrients && info.nutrients.length) {
+          html += '<h5 class="mb-4" style="font-weight:700;font-size:.95rem;">Thành phần dinh dưỡng (%)</h5>';
+          info.nutrients.forEach(function (n) {
+            var pct = Math.min((n.value || 0) * 2, 100);
+            html += '<div class="mb-3">' +
+              '<div class="d-flex justify-content-between mb-2" style="font-size:.84rem;">' +
+              '<span style="color:var(--stone);">' + esc(n.name || n.label || '') + '</span>' +
+              '<strong>' + esc(String(n.value || 0)) + (n.unit || '%') + '</strong></div>' +
+              '<div class="pdp-nutri-bar"><div class="pdp-nutri-fill" style="width:' + pct + '%;"></div></div></div>';
+          });
+          html += '</div>';
+        }
+        if (info.ingredients && info.ingredients.length) {
+          html += '<h5 class="mb-4" style="font-weight:700;font-size:.95rem;">Thành phần chính</h5>';
+          html += '<table class="pdp-nutri-table"><tr><th>Nguyên liệu</th><th>Tỷ lệ</th></tr>';
+          info.ingredients.forEach(function (ing) {
+            html += '<tr><td>' + esc(ing.name || ing) + '</td><td>' + esc(ing.amount || ing.ratio || '') + '</td></tr>';
+          });
+          html += '</table>';
+        }
+        if (html) {
+          container.innerHTML = '<div class="row g-4"><div class="col-lg-6">' + html + '</div></div>';
+        } else {
+          container.innerHTML = '<div class="text-center py-4" style="color:var(--stone);"><p>Chưa có thông tin dinh dưỡng cho sản phẩm này.</p></div>';
+        }
+      }
+
+      function renderRelatedProducts(products, currentCatId, currentId) {
+        var row = document.querySelector('#relatedProducts .row');
+        if (!row) return;
+        var sameCat = products.filter(function (p) {
+          var c = p.category;
+          var catId = typeof c === 'object' && c !== null ? (c.categoryId || c.id) : c;
+          return catId == currentCatId && (p.productId || p.id) != currentId;
+        });
+        var related = sameCat.length >= 4 ? sameCat.slice(0, 4) : sameCat.concat(
+          products.filter(function (p) {
+            return (p.productId || p.id) != currentId && sameCat.indexOf(p) === -1;
+          })
+        ).slice(0, 4);
+        if (!related.length) {
+          related = products.filter(function (p) { return (p.productId || p.id) != currentId; }).slice(0, 4);
+        }
+        row.innerHTML = related.map(function (p) {
+          var id = p.productId || p.id;
+          var name = p.name || p.productName || 'Sản phẩm';
+          var price = p.price || 0;
+          var img = p.imageUrl || '';
+          var catObj = p.category;
+          var catName = typeof catObj === 'object' && catObj !== null ? (catObj.name || '') : (p.categoryName || catObj || '');
+          var emoji = img ? '' : randomEmoji();
+          var imgHtml = img
+            ? '<img src="' + esc(img) + '" alt="' + esc(name) + '" style="width:100%;height:100%;object-fit:cover;">'
+            : emoji;
+          return '<div class="col-6 col-lg-3"><div class="pcard">' +
+            '<div class="pcard-img-wrap pdp-related-img">' + imgHtml + '</div>' +
+            '<div class="pcard-body">' +
+            '<div class="pdp-related-cat copper">' + esc(catName) + '</div>' +
+            '<a href="product.html?id=' + id + '" class="pcard-name">' + esc(name) + '</a>' +
+            '<div class="pcard-footer">' +
+            '<span class="pcard-price">' + fmtPrice(price) + '</span>' +
+            '<button class="pcard-add-btn" data-id="' + id + '"><iconify-icon icon="mdi:cart-plus"></iconify-icon> Thêm</button>' +
+            '</div></div></div></div>';
+        }).join('');
+
+        row.querySelectorAll('.pcard-add-btn').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            var pid = this.dataset.id;
+            if (!api.isLoggedIn()) { alert('Vui lòng đăng nhập'); return; }
+            try {
+              await api.addToCart(pid, 1);
+              var orig = this.innerHTML;
+              this.innerHTML = '<iconify-icon icon="mdi:check-bold"></iconify-icon> Đã thêm!';
+              this.style.background = 'var(--sage)';
+              this.style.borderColor = 'var(--sage)';
+              setTimeout(function () { btn.innerHTML = orig; btn.style.background = ''; btn.style.borderColor = ''; }, 1500);
+            } catch (e) { alert('Lỗi: ' + (e.message || 'Không thể thêm vào giỏ')); }
+          });
+        });
+      }
+
+      async function load() {
+        try {
+          var res = await api.getProduct(productId);
+          var p = extractData(res);
+          if (!p) throw new Error('not found');
+
+          var name = p.name || p.productName || 'Sản phẩm';
+          var price = p.price || 0;
+          var imgUrl = p.imageUrl || '';
+          var catObj = p.category;
+          var category = typeof catObj === 'object' && catObj !== null ? (catObj.name || '') : (p.categoryName || catObj || '');
+          var catId = typeof catObj === 'object' && catObj !== null ? (catObj.categoryId || catObj.id) : catObj;
+          var brandObj = p.brand;
+          var brand = typeof brandObj === 'object' && brandObj !== null ? (brandObj.name || '') : (p.brandName || brandObj || '');
+          var stock = p.stockQuantity;
+          var desc = p.description || '';
+          var nutritionInfo = p.nutritionInfo || '';
+          var targetSpecies = p.targetSpecies || '';
+
+          document.title = esc(name) + ' — PetCore';
+          var metaDesc = document.querySelector('meta[name="description"]');
+          if (metaDesc) metaDesc.content = esc(name) + ' — Chính hãng, giao nhanh tại PetCore.';
+
+          var breadcrumbCat = document.querySelector('.pdp-breadcrumb a:nth-child(3)');
+          var breadcrumbName = document.querySelector('.pdp-breadcrumb .current');
+          if (breadcrumbCat) breadcrumbCat.textContent = category || 'Cửa hàng';
+          if (breadcrumbName) breadcrumbName.textContent = name;
+
+          setGalleryImages(imgUrl, p.images || []);
+
+          var chips = document.querySelectorAll('.pdp-chip');
+          chips.forEach(function (c) {
+            if (c.classList.contains('copper')) c.textContent = '🐶 ' + category;
+            if (c.classList.contains('sage')) c.textContent = brand;
+          });
+
+          var titleEl = document.querySelector('.pdp-title');
+          if (titleEl) titleEl.textContent = name;
+
+          var priceNow = document.querySelector('.pdp-price-now');
+          if (priceNow) priceNow.textContent = fmtPrice(price);
+
+          var priceOld = document.querySelector('.pdp-price-old');
+          if (priceOld) priceOld.style.display = 'none';
+
+          var discount = document.querySelector('.pdp-discount');
+          if (discount) discount.style.display = 'none';
+
+          var priceNote = document.querySelector('.pdp-price-note');
+          if (priceNote) priceNote.innerHTML = '🚚 Miễn phí vận chuyển từ 500.000đ';
+
+          var stockEl = document.createElement('div');
+          stockEl.className = 'pdp-price-note';
+          if (stock > 0) {
+            stockEl.innerHTML = '✅ Còn hàng (' + stock + ' sản phẩm)';
+            stockEl.style.color = 'var(--sage)';
+          } else {
+            stockEl.innerHTML = '❌ Hết hàng';
+            stockEl.style.color = '#e74c3c';
+          }
+          var priceBox = document.querySelector('.pdp-price-box');
+          if (priceBox) priceBox.appendChild(stockEl);
+
+          var descTab = document.getElementById('tab-desc');
+          if (descTab && desc) {
+            var infoCard = descTab.querySelector('.pdp-info-card');
+            var infoHtml = '<div class="row g-4"><div class="col-lg-8">' +
+              '<h4 class="section-heading mb-3" style="font-size:1.5rem;">Về sản phẩm <span class="highlight-copper">' + esc(name) + '</span></h4>' +
+              '<p class="lead-muted mb-3" style="font-size:.92rem;line-height:1.85;">' + esc(desc) + '</p>' +
+              '</div></div>';
+            if (infoCard) {
+              var infoRows = '<table class="pdp-info-table">';
+              if (brand) infoRows += '<tr><td>Thương hiệu</td><td>' + esc(brand) + '</td></tr>';
+              if (category) infoRows += '<tr><td>Danh mục</td><td>' + esc(category) + '</td></tr>';
+              if (targetSpecies) infoRows += '<tr><td>Đối tượng</td><td>' + esc(targetSpecies) + '</td></tr>';
+              infoRows += '</table>';
+              infoCard.innerHTML = '<h5>Thông tin sản phẩm</h5>' + infoRows;
+              infoHtml += '<div class="col-lg-4">' + infoCard.outerHTML + '</div>';
+              infoCard.style.display = 'none';
+            }
+            descTab.querySelector('.row') ? descTab.innerHTML = infoHtml : null;
+          }
+
+          renderNutritionTab(nutritionInfo);
+
+          var allProductsRes = await api.getProducts({ page: 0, size: 100 });
+          var allProducts = extractItems(allProductsRes);
+          renderRelatedProducts(allProducts, catId, productId);
+
+          var addBtn = document.querySelector('.waggy-btn-primary.waggy-btn-lg');
+          if (addBtn) {
+            addBtn.addEventListener('click', async function () {
+              if (!api.isLoggedIn()) { alert('Vui lòng đăng nhập để thêm vào giỏ hàng'); return; }
+              var qtyInput = document.getElementById('qty');
+              var qty = qtyInput ? parseInt(qtyInput.value) || 1 : 1;
+              try {
+                await api.addToCart(productId, qty);
+                var orig = this.innerHTML;
+                this.innerHTML = '✓ Đã thêm vào giỏ!';
+                this.style.background = 'var(--sage)';
+                setTimeout(function () { addBtn.innerHTML = orig; addBtn.style.background = ''; }, 1500);
+                if (typeof showSuccess === 'function') showSuccess('Đã thêm vào giỏ hàng!');
+              } catch (e) {
+                alert('Lỗi: ' + (e.message || 'Không thể thêm vào giỏ'));
+              }
+            });
+          }
+        } catch (e) {
+          var wrap = document.querySelector('.pdp-wrap');
+          if (wrap) {
+            wrap.innerHTML = '<div class="text-center py-5">' +
+              '<iconify-icon icon="mdi:alert-circle-outline" style="font-size:4rem;color:var(--stone);opacity:.4;"></iconify-icon>' +
+              '<h3 class="mt-3" style="color:var(--stone);">Không tìm thấy sản phẩm</h3>' +
+              '<p style="color:var(--stone);">Sản phẩm này không tồn tại hoặc đã bị xóa.</p>' +
+              '<a href="shop.html" class="waggy-btn waggy-btn-primary mt-3">Quay lại cửa hàng</a></div>';
+          }
+        }
+      }
+      load();
+
+      /* ── Load Reviews ── */
+      function loadProductReviews(pid) {
+        fetch('/api/public/products/' + pid + '/reviews')
+          .then(function(r) { return r.json(); })
+          .then(function(res) {
+            if (!res.success || !res.data) return;
+            var data = res.data;
+            var reviews = data.reviews || [];
+            var avg = data.averageRating || 0;
+            var count = data.count || 0;
+            var bigRating = document.getElementById('pdp-big-rating');
+            var reviewCount = document.getElementById('pdp-review-count');
+            var headerStars = document.getElementById('pdp-stars');
+            var headerCount = document.getElementById('pdp-rating-count');
+            var reviewStars = document.getElementById('pdp-review-stars');
+            if (bigRating) bigRating.textContent = avg > 0 ? avg.toFixed(1) : '-';
+            if (reviewCount) reviewCount.textContent = count + ' đánh giá';
+            if (reviewStars) reviewStars.textContent = '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg));
+            if (headerStars) headerStars.textContent = '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg));
+            if (headerCount) headerCount.textContent = avg > 0 ? avg.toFixed(1) + '/5 (' + count + ' đánh giá)' : 'Chưa có đánh giá';
+            var tabBtn = document.querySelector('.pdp-tab-btn[onclick*="reviews"]');
+            if (tabBtn) tabBtn.textContent = 'Đánh giá (' + count + ')';
+            var counts = {5:0, 4:0, 3:0, 2:0, 1:0};
+            reviews.forEach(function(rv) { counts[rv.rating] = (counts[rv.rating] || 0) + 1; });
+            for (var s = 1; s <= 5; s++) {
+              var pct = count > 0 ? (counts[s] / count * 100) : 0;
+              var bar = document.getElementById('bar-' + s);
+              var barCount = document.getElementById('bar-' + s + '-count');
+              if (bar) bar.style.width = pct + '%';
+              if (barCount) barCount.textContent = counts[s];
+            }
+            var listEl = document.getElementById('review-list');
+            if (reviews.length === 0) {
+              listEl.innerHTML = '<p style="color:var(--stone);text-align:center;padding:2rem;">Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá!</p>';
+            } else {
+              listEl.innerHTML = reviews.map(function(rv) {
+                var userName = rv.user ? (rv.user.fullName || rv.user.email || 'Khách hàng') : 'Khách hàng';
+                var stars = '★'.repeat(rv.rating) + '☆'.repeat(5 - rv.rating);
+                var date = rv.createdAt ? new Date(rv.createdAt).toLocaleDateString('vi-VN') : '';
+                return '<div class="pdp-review-card">' +
+                  '<div class="d-flex justify-content-between align-items-start mb-2"><div>' +
+                  '<span class="pdp-reviewer-name">' + userName + '</span>' +
+                  '<div class="d-flex gap-2 align-items-center mt-1">' +
+                  '<span style="color:#f39c12;">' + stars + '</span>' +
+                  '<span class="pdp-review-date">' + date + '</span>' +
+                  '</div></div></div>' +
+                  '<p class="pdp-review-text">' + (rv.comment || '') + '</p></div>';
+              }).join('');
+            }
+            if (window.PetCoreAuth && window.PetCoreAuth.isLoggedIn()) {
+              document.getElementById('review-form-container').style.display = 'block';
+            }
+          })
+          .catch(function() {});
+      }
+
+      var currentReviewRating = 0;
+      var reviewStarsInput = document.getElementById('review-stars-input');
+      if (reviewStarsInput) {
+        function updateStarDisplay(container, rating, color) {
+          container.querySelectorAll('span[data-star]').forEach(function(s) {
+            var v = parseInt(s.getAttribute('data-star'));
+            s.textContent = v <= rating ? '★' : '☆';
+            s.style.color = v <= rating ? color : '#ccc';
+          });
+        }
+        reviewStarsInput.addEventListener('click', function(e) {
+          var star = e.target.closest('span[data-star]');
+          if (!star) return;
+          currentReviewRating = parseInt(star.getAttribute('data-star'));
+          updateStarDisplay(reviewStarsInput, currentReviewRating, '#f39c12');
+        });
+        reviewStarsInput.addEventListener('mouseover', function(e) {
+          var star = e.target.closest('span[data-star]');
+          if (!star) return;
+          var hoverRating = parseInt(star.getAttribute('data-star'));
+          updateStarDisplay(reviewStarsInput, hoverRating, '#f39c12');
+        });
+        reviewStarsInput.addEventListener('mouseout', function() {
+          updateStarDisplay(reviewStarsInput, currentReviewRating, '#f39c12');
+        });
+      }
+
+      window.submitReview = function() {
+        if (!window.PetCoreAuth || !window.PetCoreAuth.isLoggedIn()) {
+          alert('Vui lòng đăng nhập để đánh giá'); return;
+        }
+        if (currentReviewRating < 1 || currentReviewRating > 5) {
+          alert('Vui lòng chọn số sao đánh giá'); return;
+        }
+        var comment = document.getElementById('review-comment').value.trim();
+        var token = window.PetCoreAuth.getToken();
+        fetch('/api/products/' + currentProductId + '/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ rating: currentReviewRating, comment: comment })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          if (res.success) {
+            alert('Đánh giá đã được đăng thành công!');
+            document.getElementById('review-comment').value = '';
+            currentReviewRating = 0;
+            updateStarDisplay(reviewStarsInput, 0, '#f39c12');
+          } else {
+            alert(res.message || 'Lỗi gửi đánh giá');
+          }
+        })
+        .catch(function() { alert('Lỗi kết nối'); });
+      };
+
+      var currentProductId = productId;
+      if (currentProductId) loadProductReviews(currentProductId);
+      if (currentProductId) checkWishlist();
+    })();
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông báo — PetCore Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/admin/css/admin-theme.css">
+</head>
+<body>
+  <div class="admin-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span>Pet<span class="copper">Core</span></span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Tổng quan</div>
+        <a href="dashboard"><i class="bi bi-grid-1x2-fill nav-icon"></i> Dashboard</a>
+        <div class="nav-label">Quản lý</div>
+        <a href="products"><i class="bi bi-box-seam-fill nav-icon"></i> Sản phẩm</a>
+        <a href="categories"><i class="bi bi-tags-fill nav-icon"></i> Danh mục</a>
+        <a href="brands"><i class="bi bi-award-fill nav-icon"></i> Thương hiệu</a>
+        <a href="orders"><i class="bi bi-receipt-cutoff nav-icon"></i> Đơn hàng</a>
+        <a href="users"><i class="bi bi-people-fill nav-icon"></i> Người dùng</a>
+        <a href="coupons"><i class="bi bi-ticket-perforated-fill nav-icon"></i> Mã giảm giá</a>
+        <a href="reviews"><i class="bi bi-star-fill nav-icon"></i> Đánh giá</a>
+        <a href="notifications" class="active"><i class="bi bi-bell-fill nav-icon"></i> Thông báo</a>
+        <a href="shipping"><i class="bi bi-truck"></i> Vận chuyển</a>
+        <div class="nav-label">Dữ liệu</div>
+        <a href="rag"><i class="bi bi-journal-text nav-icon"></i> Cơ sở tri thức (RAG)</a>
+        <a href="stats"><i class="bi bi-bar-chart-line-fill nav-icon"></i> Thống kê</a>
+        <a href="care-schedules"><i class="bi bi-calendar-check-fill nav-icon"></i> Lịch chăm sóc</a>
+      </nav>
+      <div class="sidebar-footer"><a href="#" id="logoutBtn">&#10179; Đăng xuất</a></div>
+    </aside>
+    <div class="sidebar-overlay"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle">&#9776;</button>
+        <h2>Quản lý thông báo</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-sm btn-primary" onclick="openSendModal()"><i class="bi bi-plus-lg"></i> Gửi thông báo</button>
+        <div class="admin-avatar">
+          <div class="avatar-circle">A</div>
+          <span class="admin-name">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="alertArea"></div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select class="form-control" style="width:auto" id="filterType" onchange="renderNotifications()">
+            <option value="ALL">Tất cả loại</option>
+            <option value="ORDER">Đơn hàng</option>
+            <option value="PROMOTION">Khuyến mãi</option>
+            <option value="REVIEW">Đánh giá</option>
+            <option value="SYSTEM">Hệ thống</option>
+          </select>
+        </div>
+        <div class="toolbar-right"></div>
+      </div>
+      <div class="card">
+        <div class="card-body p-0 table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Người nhận</th><th>Loại</th><th>Tiêu đề</th><th>Nội dung</th><th>Đã đọc</th><th>Ngày tạo</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="notifTable"><tr><td colspan="8" class="empty-state"><p>Đang tải...</p></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="sendModal">
+    <div class="modal-box" style="max-width:480px">
+      <div class="modal-header">
+        <h3>Gửi thông báo</h3>
+        <button class="modal-close" onclick="closeSendModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:.3rem">Người nhận (User ID)</label>
+          <input type="number" class="form-control" id="sendUserId" placeholder="Nhập User ID">
+        </div>
+        <div class="mb-2">
+          <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:.3rem">Loại</label>
+          <select class="form-control" id="sendType">
+            <option value="SYSTEM">Hệ thống</option>
+            <option value="ORDER">Đơn hàng</option>
+            <option value="PROMOTION">Khuyến mãi</option>
+            <option value="REVIEW">Đánh giá</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:.3rem">Tiêu đề</label>
+          <input type="text" class="form-control" id="sendTitle" placeholder="Tiêu đề thông báo">
+        </div>
+        <div class="mb-2">
+          <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:.3rem">Nội dung</label>
+          <textarea class="form-control" id="sendMessage" rows="3" placeholder="Nội dung thông báo"></textarea>
+        </div>
+        <div class="mb-2">
+          <label style="font-size:.82rem;font-weight:600;display:block;margin-bottom:.3rem">Link (tùy chọn)</label>
+          <input type="text" class="form-control" id="sendLink" placeholder="/orders hoặc /product?id=1">
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:.75rem 1rem;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:.5rem">
+        <button class="btn btn-sm btn-secondary" onclick="closeSendModal()">Hủy</button>
+        <button class="btn btn-sm btn-primary" onclick="sendNotification()">Gửi</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let notifications = [];
+
+    async function loadNotifications() {
+      try {
+        const res = await AdminApp.api('/admin/notifications');
+        if (res && res.success) { notifications = res.data; renderNotifications(); }
+      } catch (e) { console.error(e); }
+    }
+
+    function renderNotifications() {
+      const tbody = document.getElementById('notifTable');
+      const filter = document.getElementById('filterType').value;
+      let filtered = notifications;
+      if (filter !== 'ALL') filtered = notifications.filter(n => n.type === filter);
+
+      if (!filtered || filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><p>Không có thông báo</p></td></tr>';
+        return;
+      }
+      const typeLabel = { ORDER: 'Đơn hàng', PROMOTION: 'Khuyến mãi', REVIEW: 'Đánh giá', SYSTEM: 'Hệ thống' };
+      const icon = { ORDER: '📦', PROMOTION: '🎉', REVIEW: '⭐', SYSTEM: '🔔' };
+      tbody.innerHTML = filtered.map(n => {
+        const userName = n.user ? (n.user.fullName || n.user.email || 'User #' + n.user.userId) : 'N/A';
+        return `<tr>
+          <td>${n.notificationId}</td>
+          <td>${userName}</td>
+          <td><span style="font-size:.85rem">${icon[n.type] || '🔔'} ${typeLabel[n.type] || n.type}</span></td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><strong>${n.title}</strong></td>
+          <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.message || ''}</td>
+          <td>${n.isRead ? '<span class="badge" style="background:#27ae60;color:#fff">Đã đọc</span>' : '<span class="badge" style="background:#f39c12;color:#fff">Chưa đọc</span>'}</td>
+          <td>${n.createdAt ? AdminApp.formatDateShort(n.createdAt) : '-'}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteNotification(${n.notificationId})" title="Xóa"><i class="bi bi-trash"></i></button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function deleteNotification(id) {
+      if (!confirm('Bạn có chắc muốn xóa thông báo này?')) return;
+      try {
+        const res = await AdminApp.api(`/admin/notifications/${id}`, { method: 'DELETE' });
+        if (res && res.success) { await loadNotifications(); AdminApp.showAlert(document.getElementById('alertArea'), 'Đã xóa thông báo', 'success'); }
+      } catch (e) { AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối'); }
+    }
+
+    function openSendModal() { document.getElementById('sendModal').classList.add('show'); }
+    function closeSendModal() { document.getElementById('sendModal').classList.remove('show'); }
+
+    async function sendNotification() {
+      const userId = document.getElementById('sendUserId').value;
+      const title = document.getElementById('sendTitle').value.trim();
+      const message = document.getElementById('sendMessage').value.trim();
+      const type = document.getElementById('sendType').value;
+      const linkUrl = document.getElementById('sendLink').value.trim() || null;
+      if (!userId || !title || !message) { AdminApp.showAlert(document.getElementById('alertArea'), 'Vui lòng nhập đầy đủ thông tin'); return; }
+      try {
+        const res = await AdminApp.api('/admin/notifications/send', {
+          method: 'POST',
+          body: JSON.stringify({ userId: parseInt(userId), title, message, type, linkUrl })
+        });
+        if (res && res.success) {
+          closeSendModal();
+          await loadNotifications();
+          AdminApp.showAlert(document.getElementById('alertArea'), 'Đã gửi thông báo', 'success');
+          document.getElementById('sendUserId').value = '';
+          document.getElementById('sendTitle').value = '';
+          document.getElementById('sendMessage').value = '';
+          document.getElementById('sendLink').value = '';
+        } else {
+          AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi gửi thông báo');
+        }
+      } catch (e) { AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối'); }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadNotifications);
+  </script>
+</body>
+</html>

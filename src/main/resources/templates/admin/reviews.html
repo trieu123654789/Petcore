@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đánh giá — PetCore Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/admin/css/admin-theme.css">
+  <style>
+    .star-rating { color: #f1c40f; letter-spacing: 2px; }
+    .status-PENDING { background: #f39c12; color: #fff; }
+    .status-APPROVED { background: #27ae60; color: #fff; }
+    .status-REJECTED { background: #e74c3c; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="admin-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span>Pet<span class="copper">Core</span></span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Tổng quan</div>
+        <a href="dashboard"><i class="bi bi-grid-1x2-fill nav-icon"></i> Dashboard</a>
+        <div class="nav-label">Quản lý</div>
+        <a href="products"><i class="bi bi-box-seam-fill nav-icon"></i> Sản phẩm</a>
+        <a href="categories"><i class="bi bi-tags-fill nav-icon"></i> Danh mục</a>
+        <a href="brands"><i class="bi bi-award-fill nav-icon"></i> Thương hiệu</a>
+        <a href="orders"><i class="bi bi-receipt-cutoff nav-icon"></i> Đơn hàng</a>
+        <a href="users"><i class="bi bi-people-fill nav-icon"></i> Người dùng</a>
+        <a href="coupons"><i class="bi bi-ticket-perforated-fill nav-icon"></i> Mã giảm giá</a>
+        <a href="reviews" class="active"><i class="bi bi-star-fill nav-icon"></i> Đánh giá</a>
+        <a href="notifications"><i class="bi bi-bell-fill nav-icon"></i> Thông báo</a>
+        <a href="shipping"><i class="bi bi-truck"></i> Vận chuyển</a>
+        <div class="nav-label">Dữ liệu</div>
+        <a href="rag"><i class="bi bi-journal-text nav-icon"></i> Cơ sở tri thức (RAG)</a>
+        <a href="stats"><i class="bi bi-bar-chart-line-fill nav-icon"></i> Thống kê</a>
+        <a href="care-schedules"><i class="bi bi-calendar-check-fill nav-icon"></i> Lịch chăm sóc</a>
+      </nav>
+      <div class="sidebar-footer"><a href="#" id="logoutBtn">&#10179; Đăng xuất</a></div>
+    </aside>
+    <div class="sidebar-overlay"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle">&#9776;</button>
+        <h2>Quản lý đánh giá</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-avatar">
+          <div class="avatar-circle">A</div>
+          <span class="admin-name">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="alertArea"></div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select class="form-control" style="width:auto" id="filterStatus" onchange="renderReviews()">
+            <option value="ALL">Tất cả</option>
+            <option value="PENDING">Chờ duyệt</option>
+            <option value="APPROVED">Đã duyệt</option>
+            <option value="REJECTED">Đã từ chối</option>
+          </select>
+        </div>
+        <div class="toolbar-right"></div>
+      </div>
+      <div class="card">
+        <div class="card-body p-0 table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Người dùng</th><th>Sản phẩm</th><th>Đánh giá</th><th>Nội dung</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="reviewTable"><tr><td colspan="8" class="empty-state"><p>Đang tải...</p></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let reviews = [];
+
+    async function loadReviews() {
+      try {
+        const res = await AdminApp.api('/admin/reviews');
+        if (res && res.success) { reviews = res.data; renderReviews(); }
+      } catch (e) { console.error(e); }
+    }
+
+    function renderReviews() {
+      const tbody = document.getElementById('reviewTable');
+      const filter = document.getElementById('filterStatus').value;
+      let filtered = reviews;
+      if (filter !== 'ALL') filtered = reviews.filter(r => r.status === filter);
+
+      if (!filtered || filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><p>Không có đánh giá</p></td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(r => {
+        const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+        const statusLabel = { PENDING: 'Chờ duyệt', APPROVED: 'Đã duyệt', REJECTED: 'Đã từ chối' };
+        const userName = r.user ? (r.user.fullName || r.user.email || 'User #' + r.user.userId) : 'N/A';
+        const productName = r.product ? r.product.name : 'N/A';
+        return `<tr>
+          <td>${r.reviewId}</td>
+          <td>${userName}</td>
+          <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${productName}">${productName}</td>
+          <td><span class="star-rating">${stars}</span> (${r.rating}/5)</td>
+          <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.comment || ''}">${r.comment || '<em>Không có nội dung</em>'}</td>
+          <td><span class="badge status-${r.status}">${statusLabel[r.status] || r.status}</span></td>
+          <td>${r.createdAt ? AdminApp.formatDateShort(r.createdAt) : '-'}</td>
+          <td style="white-space:nowrap">
+            ${r.status !== 'APPROVED' ? `<button class="btn btn-sm btn-secondary" onclick="approveReview(${r.reviewId})" title="Duyệt"><i class="bi bi-check-lg"></i></button>` : ''}
+            ${r.status !== 'REJECTED' ? `<button class="btn btn-sm btn-secondary" onclick="rejectReview(${r.reviewId})" title="Từ chối"><i class="bi bi-x-lg"></i></button>` : ''}
+            <button class="btn btn-sm btn-danger" onclick="deleteReview(${r.reviewId})" title="Xóa"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function approveReview(id) {
+      try {
+        const res = await AdminApp.api(`/admin/reviews/${id}/approve`, { method: 'PUT' });
+        if (res && res.success) { await loadReviews(); AdminApp.showAlert(document.getElementById('alertArea'), 'Đã duyệt đánh giá', 'success'); }
+      } catch (e) { AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối'); }
+    }
+
+    async function rejectReview(id) {
+      try {
+        const res = await AdminApp.api(`/admin/reviews/${id}/reject`, { method: 'PUT' });
+        if (res && res.success) { await loadReviews(); AdminApp.showAlert(document.getElementById('alertArea'), 'Đã từ chối đánh giá', 'success'); }
+      } catch (e) { AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối'); }
+    }
+
+    async function deleteReview(id) {
+      if (!confirm('Bạn có chắc muốn xóa đánh giá này?')) return;
+      try {
+        const res = await AdminApp.api(`/admin/reviews/${id}`, { method: 'DELETE' });
+        if (res && res.success) { await loadReviews(); AdminApp.showAlert(document.getElementById('alertArea'), 'Đã xóa đánh giá', 'success'); }
+      } catch (e) { AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối'); }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadReviews);
+  </script>
+</body>
+</html>

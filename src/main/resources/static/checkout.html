@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <title>Thanh toán — PetCore</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .checkout-wrap{min-height:100vh;background:var(--paper-soft);padding:1.5rem 0 3rem}
+    .co-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+    .co-top a{display:inline-flex}
+    .co-ssl{font-size:.75rem;color:var(--stone);display:flex;align-items:center;gap:.3rem}
+    .co-steps{display:flex;align-items:center;gap:0;margin-bottom:1.5rem;font-size:.78rem}
+    .co-step{display:flex;align-items:center;gap:.5rem;color:var(--stone);flex:1;font-weight:600}
+    .co-step::after{content:'';flex:1;height:2px;background:var(--line);margin:0 .6rem}
+    .co-step:last-child::after{display:none}
+    .co-step.active{color:var(--ink)}
+    .co-step.done{color:var(--sage)}
+    .co-step-n{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0}
+    .co-step.active .co-step-n{border-color:var(--copper);background:var(--copper);color:#fff}
+    .co-step.done .co-step-n{border-color:var(--sage);background:var(--sage);color:#fff}
+    .co-step.done .co-step-n::before{content:'✓'}
+    .co-grid{display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start}
+    @media(max-width:900px){.co-grid{grid-template-columns:1fr}}
+    .co-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);margin-bottom:1rem}
+    .co-card-h{padding:.75rem 1.1rem;border-bottom:1px solid var(--line);font-size:.88rem;font-weight:600;display:flex;align-items:center;gap:.5rem}
+    .co-card-h .num{width:22px;height:22px;border-radius:50%;background:var(--copper);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0}
+    .co-card-b{padding:1rem 1.1rem}
+    .co-g{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+    @media(max-width:560px){.co-g{grid-template-columns:1fr}}
+    .co-f{margin-bottom:.7rem}
+    .co-f:last-child{margin-bottom:0}
+    .co-l{display:block;font-size:.75rem;font-weight:600;color:var(--ink);margin-bottom:.2rem}
+    .co-l span{color:#e74c3c}
+    .co-i{width:100%;padding:.55rem .75rem;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:.85rem;background:var(--paper-soft);outline:none;transition:border-color .2s;font-family:var(--body-font)}
+    .co-i:focus{border-color:var(--copper);background:var(--paper)}
+    .co-i.error{border-color:#e74c3c}
+    .co-i::placeholder{color:var(--stone)}
+    .co-sel{width:100%;padding:.55rem .75rem;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:.85rem;background:var(--paper-soft);font-family:var(--body-font)}
+    .co-ship{display:flex;gap:.5rem}
+    .co-ship-opt{flex:1;padding:.65rem .75rem;border:1.5px solid var(--line);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:.15rem;text-align:center}
+    .co-ship-opt:hover{border-color:var(--copper-soft)}
+    .co-ship-opt.selected{border-color:var(--copper);background:rgba(184,112,63,.04)}
+    .co-ship-icon{font-size:1.1rem}
+    .co-ship-name{font-size:.78rem;font-weight:600}
+    .co-ship-price{font-size:.72rem;color:var(--copper);font-weight:700}
+    .co-ship-free{color:var(--sage)}
+    .co-pay{display:flex;flex-direction:column;gap:.4rem}
+    .co-pay-opt{display:flex;align-items:center;gap:.7rem;padding:.6rem .85rem;border:1.5px solid var(--line);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s}
+    .co-pay-opt:hover{border-color:var(--copper-soft)}
+    .co-pay-opt.selected{border-color:var(--copper);background:rgba(184,112,63,.04)}
+    .co-pay-radio{width:16px;height:16px;accent-color:var(--copper);flex-shrink:0}
+    .co-pay-icon{font-size:1.1rem;flex-shrink:0}
+    .co-pay-name{font-size:.82rem;font-weight:600}
+    .co-pay-sub{font-size:.7rem;color:var(--stone)}
+    .os-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);position:sticky;top:1rem}
+    .os-h{padding:.75rem 1.1rem;border-bottom:1px solid var(--line);font-size:.88rem;font-weight:600}
+    .os-items{padding:.6rem 1.1rem;border-bottom:1px solid var(--line);max-height:200px;overflow-y:auto}
+    .os-item{display:flex;align-items:center;gap:.6rem;padding:.35rem 0}
+    .os-item-img{width:40px;height:40px;border-radius:var(--radius-sm);object-fit:cover;border:1px solid var(--line);flex-shrink:0}
+    .os-item-name{font-size:.78rem;font-weight:600}
+    .os-item-qty{font-size:.68rem;color:var(--stone)}
+    .os-item-price{margin-left:auto;font-size:.82rem;font-weight:700}
+    .os-item-bottom{display:flex;align-items:center;gap:.5rem;margin-top:.2rem}
+    .os-item-qty-ctrl{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden}
+    .os-item-qty-ctrl button{width:22px;height:22px;border:none;background:var(--paper-soft);font-size:.75rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+    .os-item-qty-ctrl button:hover{background:var(--copper-soft)}
+    .os-item-qty-ctrl span{width:26px;text-align:center;font-size:.75rem;font-weight:600;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:22px}
+    .os-item-remove{background:none;border:none;color:var(--stone);font-size:.65rem;cursor:pointer;padding:0 .15rem;transition:color .15s}
+    .os-item-remove:hover{color:#e74c3c}
+    .os-coupon{padding:.6rem 1.1rem;border-bottom:1px solid var(--line)}
+    .os-coupon-row{display:flex;gap:.4rem}
+    .os-coupon-in{flex:1;padding:.45rem .7rem;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:.8rem;background:var(--paper-soft);outline:none;font-family:var(--body-font)}
+    .os-coupon-in:focus{border-color:var(--copper)}
+    .os-coupon-btn{padding:.45rem .8rem;background:var(--ink);color:var(--paper);border:none;border-radius:var(--radius-sm);font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap}
+    .os-coupon-btn:hover{background:var(--copper)}
+    .os-totals{padding:.6rem 1.1rem;border-bottom:1px solid var(--line)}
+    .os-row{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.35rem}
+    .os-row:last-child{margin-bottom:0}
+    .os-row-l{color:var(--stone)}
+    .os-row-v{font-weight:600}
+    .os-row.total{font-size:.9rem;padding-top:.4rem;border-top:1px solid var(--line);margin-top:.35rem}
+    .os-row.total .os-row-l{color:var(--ink);font-weight:700}
+    .os-row.total .os-row-v{color:var(--copper);font-size:1rem}
+    .os-actions{padding:1rem 1.1rem}
+    .btn-order{width:100%;padding:.75rem;background:linear-gradient(135deg,var(--ink) 0%,#3d2c1e 100%);color:var(--paper);border:none;border-radius:var(--radius-sm);font-family:var(--display-font);font-size:.92rem;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.4rem}
+    .btn-order:hover{background:linear-gradient(135deg,var(--copper) 0%,#a0612f 100%);transform:translateY(-1px)}
+    .os-back{text-align:center;margin-top:.6rem}
+    .os-back a{font-size:.75rem;color:var(--stone);text-decoration:none}
+    .co-success{display:none;text-align:center;padding:3rem 1.5rem;max-width:480px;margin:0 auto}
+    .co-success.vis{display:block}
+    .success-anim{width:80px;height:80px;border-radius:50%;background:rgba(91,107,77,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;font-size:2.2rem;animation:popIn .5s var(--ease) forwards}
+    @keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+    /* QR Modal */
+    .qr-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center;padding:1rem}
+    .qr-overlay.vis{display:flex}
+    .qr-modal{background:var(--paper);border-radius:var(--radius-md);max-width:520px;width:100%;max-height:90vh;overflow-y:auto;position:relative}
+    .qr-modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+    .qr-modal-header h3{margin:0;font-family:var(--display-font);font-size:1.15rem;font-weight:500}
+    .qr-modal-close{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--stone);padding:0 .25rem}
+    .qr-modal-body{padding:1.5rem}
+    .qr-content{display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap}
+    @media(max-width:480px){.qr-content{flex-direction:column;align-items:center}}
+    .qr-image-wrap{width:180px;height:180px;border:2px solid var(--line);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff}
+    .qr-image-wrap img{max-width:100%;max-height:100%}
+    .qr-info{flex:1;min-width:200px}
+    .qr-info-row{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.82rem}
+    .qr-info-row:last-child{border-bottom:none}
+    .qr-info-label{color:var(--stone);font-weight:500}
+    .qr-info-value{font-weight:600;color:var(--ink);text-align:right}
+    .qr-info-value.amount{color:var(--copper);font-size:1.05rem;font-family:var(--display-font)}
+    .qr-info-value.order-code{font-family:var(--display-font);letter-spacing:.05em}
+    .qr-copy-btns{display:flex;gap:.5rem;margin-top:1rem}
+    .qr-copy-btn{flex:1;padding:.55rem;background:var(--paper-deep);border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.3rem}
+    .qr-copy-btn:hover{border-color:var(--copper);background:rgba(184,112,63,.04)}
+    .qr-timer{text-align:center;margin-top:1.25rem;padding:.75rem;background:var(--paper-deep);border-radius:var(--radius-sm)}
+    .qr-timer-text{font-size:.82rem;color:var(--stone);margin-bottom:.25rem}
+    .qr-timer-value{font-family:var(--display-font);font-size:1.3rem;font-weight:600;color:var(--copper)}
+    .qr-status{text-align:center;margin-top:1rem;font-size:.85rem;padding:.5rem;border-radius:var(--radius-sm)}
+    .qr-status.pending{background:rgba(184,112,63,.08);color:var(--copper)}
+    .qr-status.success{background:rgba(91,107,77,.08);color:var(--sage)}
+    .qr-status.expired{background:rgba(231,76,60,.08);color:#c0392b}
+    .qr-actions{display:flex;gap:.75rem;margin-top:1.25rem}
+    .qr-btn{flex:1;padding:.7rem;border:none;border-radius:var(--radius-sm);font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s}
+    .qr-btn-primary{background:var(--sage);color:#fff}
+    .qr-btn-primary:hover{background:#4a6342}
+    .qr-btn-danger{background:transparent;border:1.5px solid #e74c3c;color:#e74c3c}
+    .qr-btn-danger:hover{background:rgba(231,76,60,.06)}
+  </style>
+</head>
+<body>
+<div class="checkout-wrap">
+  <div class="container" style="max-width:1060px;">
+    <div class="co-top">
+      <a href="index.html"><img src="images/logo 2.png" alt="PetCore" style="max-height:34px;"></a>
+      <span class="co-ssl"><iconify-icon icon="tabler:lock" style="color:var(--sage);font-size:.85rem;"></iconify-icon> Bảo mật SSL</span>
+    </div>
+    <div class="co-steps">
+      <div class="co-step done"><div class="co-step-n"></div><span>Giỏ hàng</span></div>
+      <div class="co-step active"><div class="co-step-n">2</div><span>Giao hàng</span></div>
+      <div class="co-step"><div class="co-step-n">3</div><span>Thanh toán</span></div>
+      <div class="co-step"><div class="co-step-n">4</div><span>Xác nhận</span></div>
+    </div>
+
+    <!-- SUCCESS (COD) -->
+    <div class="co-success" id="checkoutSuccess">
+      <div class="success-anim">🎉</div>
+      <h2 style="font-family:var(--display-font);font-size:1.5rem;margin-bottom:.4rem;">Đặt hàng thành công!</h2>
+      <p style="color:var(--stone);font-size:.88rem;margin-bottom:1rem;">Cảm ơn bạn đã tin tưởng PetCore!</p>
+      <div style="background:var(--paper-deep);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.5rem 1rem;display:inline-block;font-family:var(--display-font);font-size:1rem;margin-bottom:1rem;" id="orderNum">#PC-0000</div>
+      <p style="font-size:.82rem;color:var(--stone);">Dự kiến giao hàng trong <b>2–4 ngày làm việc</b>.</p>
+      <div style="display:flex;gap:.6rem;justify-content:center;margin-top:1.25rem;">
+        <a href="index.html" class="waggy-btn waggy-btn-ghost" style="text-decoration:none;">← Tiếp tục mua sắm</a>
+        <a href="orders.html" class="waggy-btn waggy-btn-primary" style="text-decoration:none;">Đơn hàng của tôi</a>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div id="checkoutForm">
+      <div class="co-grid">
+        <div>
+          <div class="co-card">
+            <div class="co-card-h"><div class="num">1</div>Thông tin giao hàng</div>
+            <div class="co-card-b">
+              <div class="co-g">
+                <div class="co-f"><label class="co-l">Họ <span>*</span></label><input class="co-i" id="co_fname" placeholder="Nguyễn"></div>
+                <div class="co-f"><label class="co-l">Tên <span>*</span></label><input class="co-i" id="co_lname" placeholder="Văn An"></div>
+              </div>
+              <div class="co-g">
+                <div class="co-f"><label class="co-l">Email <span>*</span></label><input class="co-i" id="co_email" type="email" placeholder="you@example.com"></div>
+                <div class="co-f"><label class="co-l">SĐT <span>*</span></label><input class="co-i" id="co_phone" type="tel" placeholder="0912 345 678"></div>
+              </div>
+              <div class="co-f"><label class="co-l">Địa chỉ <span>*</span></label><input class="co-i" id="co_address" placeholder="123 Nguyễn Văn Linh"></div>
+              <div class="co-g">
+                <div class="co-f"><label class="co-l">Tỉnh/TP <span>*</span></label>
+                  <select class="co-sel" id="co_province">
+                    <option value="">Chọn...</option>
+                    <option value="hcm">TP. Hồ Chí Minh</option>
+                    <option value="hn">Hà Nội</option>
+                    <option value="dn">Đà Nẵng</option>
+                    <option value="ct">Cần Thơ</option>
+                    <option value="bd">Bình Dương</option>
+                    <option value="dong_nai">Đồng Nai</option>
+                  </select>
+                </div>
+                <div class="co-f"><label class="co-l">Quận/Huyện <span>*</span></label><input class="co-i" id="co_district" placeholder="Quận 7"></div>
+              </div>
+              <div class="co-g">
+                <div class="co-f"><label class="co-l">Phường/Xã</label><input class="co-i" id="co_ward" placeholder="Tân Phong"></div>
+                <div class="co-f"><label class="co-l">Ghi chú</label><input class="co-i" id="co_note" placeholder="Giờ hành chính, gọi trước..."></div>
+              </div>
+            </div>
+          </div>
+          <div class="co-card">
+            <div class="co-card-h"><div class="num">2</div>Vận chuyển</div>
+            <div class="co-card-b">
+              <div class="co-ship">
+                <div class="co-ship-opt selected" data-fee="0" onclick="selectShip(this)">
+                  <span class="co-ship-icon">🚚</span><span class="co-ship-name">Tiêu chuẩn</span><span class="co-ship-price co-ship-free">Miễn phí</span>
+                </div>
+                <div class="co-ship-opt" data-fee="35000" onclick="selectShip(this)">
+                  <span class="co-ship-icon">⚡</span><span class="co-ship-name">Nhanh</span><span class="co-ship-price">₫35.000</span>
+                </div>
+                <div class="co-ship-opt" data-fee="65000" onclick="selectShip(this)">
+                  <span class="co-ship-icon">🏎️</span><span class="co-ship-name">Trong ngày</span><span class="co-ship-price">₫65.000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="co-card">
+            <div class="co-card-h"><div class="num">3</div>Thanh toán</div>
+            <div class="co-card-b">
+              <div class="co-pay">
+                <label class="co-pay-opt selected" for="pay_cod">
+                  <input type="radio" class="co-pay-radio" id="pay_cod" name="payment" value="cod" checked onchange="selectPayment(this.value)">
+                  <span class="co-pay-icon">💵</span>
+                  <div><div class="co-pay-name">COD</div><div class="co-pay-sub">Trả khi nhận hàng</div></div>
+                </label>
+                <label class="co-pay-opt" for="pay_bank">
+                  <input type="radio" class="co-pay-radio" id="pay_bank" name="payment" value="bank_transfer" onchange="selectPayment(this.value)">
+                  <span class="co-pay-icon">🏦</span>
+                  <div><div class="co-pay-name">Chuyển khoản ngân hàng</div><div class="co-pay-sub">Quét QR VietQR — quét được bằng mọi app ngân hàng VN</div></div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="os-card">
+            <div class="os-h">Đơn hàng (<span id="osItemCount">0</span>)</div>
+            <div class="os-items" id="osItems"></div>
+            <div class="os-coupon">
+              <div class="os-coupon-row">
+                <input class="os-coupon-in" id="couponInput" placeholder="Mã giảm giá">
+                <button class="os-coupon-btn" id="applyCouponBtn">Áp dụng</button>
+              </div>
+              <div style="font-size:.72rem;color:var(--sage);margin-top:.3rem;display:none;" id="couponMsg"></div>
+            </div>
+            <div class="os-totals">
+              <div class="os-row"><span class="os-row-l">Tạm tính</span><span class="os-row-v" id="osSubtotal">₫0</span></div>
+              <div class="os-row"><span class="os-row-l">Vận chuyển</span><span class="os-row-v" id="osShipping">Miễn phí</span></div>
+              <div class="os-row" id="osDiscountRow" style="display:none;color:var(--sage);"><span>Giảm giá</span><span id="osDiscount" style="font-weight:700;">-₫0</span></div>
+              <div class="os-row total"><span class="os-row-l">Tổng cộng</span><span class="os-row-v" id="osTotal">₫0</span></div>
+            </div>
+            <div class="os-actions">
+              <button class="btn-order" id="placeOrderBtn"><iconify-icon icon="tabler:lock"></iconify-icon> Đặt hàng</button>
+              <div class="os-back"><a href="shop.html">← Quay lại giỏ hàng</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR PAYMENT MODAL -->
+<div class="qr-overlay" id="qrOverlay">
+  <div class="qr-modal">
+    <div class="qr-modal-header">
+      <h3>🏦 Chuyển khoản ngân hàng</h3>
+      <button class="qr-modal-close" onclick="closeQrModal()">&times;</button>
+    </div>
+    <div class="qr-modal-body">
+      <p style="font-size:.85rem;color:var(--stone);margin:0 0 1rem;text-align:center;">Vui lòng chuyển khoản trong vòng <strong>24 giờ</strong></p>
+      <div class="qr-content">
+        <div class="qr-image-wrap">
+          <img id="qrImage" src="" alt="QR Code">
+        </div>
+        <div class="qr-info">
+          <div class="qr-info-row"><span class="qr-info-label">Ngân hàng</span><span class="qr-info-value" id="qrBankName"></span></div>
+          <div class="qr-info-row"><span class="qr-info-label">Số tài khoản</span><span class="qr-info-value" id="qrAccountNumber"></span></div>
+          <div class="qr-info-row"><span class="qr-info-label">Chủ tài khoản</span><span class="qr-info-value" id="qrAccountHolder"></span></div>
+          <div class="qr-info-row"><span class="qr-info-label">Số tiền</span><span class="qr-info-value amount" id="qrAmount"></span></div>
+          <div class="qr-info-row"><span class="qr-info-label">Nội dung CK</span><span class="qr-info-value order-code" id="qrOrderCode"></span></div>
+        </div>
+      </div>
+      <div class="qr-copy-btns">
+        <button class="qr-copy-btn" onclick="copyToClipboard('qrAccountNumber')"><iconify-icon icon="tabler:copy"></iconify-icon> Copy STK</button>
+        <button class="qr-copy-btn" onclick="copyToClipboard('qrOrderCode')"><iconify-icon icon="tabler:copy"></iconify-icon> Copy nội dung CK</button>
+      </div>
+      <div class="qr-timer">
+        <div class="qr-timer-text">Vui lòng chuyển khoản trong vòng 24 giờ. Đơn hàng sẽ được xác nhận sau khi admin đối soát.</div>
+      </div>
+      <div class="qr-status pending" id="qrStatusText">⏳ Đang chờ xác nhận thanh toán...</div>
+      <div class="qr-actions">
+        <button class="qr-btn qr-btn-primary" id="markTransferredBtn" onclick="markTransferred()">✅ Tôi đã chuyển khoản</button>
+        <button class="qr-btn qr-btn-danger" onclick="cancelOrderFromQr()">Hủy đơn hàng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossorigin="anonymous"></script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function(){
+  'use strict';
+  if(!PetCoreAuth.isLoggedIn()){window.location.href='login.html?redirect=checkout.html';return;}
+  const TOKEN_KEY='petcore_token';
+  function getToken(){return localStorage.getItem(TOKEN_KEY);}
+  function authHeaders(){const t=getToken();return t?{'Authorization':'Bearer '+t,'Content-Type':'application/json'}:{'Content-Type':'application/json'};}
+  let cartItems=[],shippingFee=0,appliedCouponCode=null,couponDiscount=0;
+  let currentOrderId=null,pollInterval=null,countdownInterval=null;
+  function fmtVnd(n){return '\u20ab'+Number(n).toLocaleString('vi-VN');}
+
+  async function loadCart(){
+    try{const res=await fetch('/api/cart',{headers:authHeaders()});
+    if(res.status===401||res.status===403){window.location.href='login.html?redirect=checkout.html';return;}
+    const data=await res.json();
+    if(data.success&&data.data){cartItems=(data.data.items||[]).map(ci=>({cartItemId:ci.cartItemId,productId:ci.productId,name:ci.productName||'Sản phẩm',qty:ci.quantity,price:ci.priceAtAdd||0,img:ci.productImage||'images/item9.jpg'}));}else{cartItems=[];}
+    }catch(e){cartItems=[];}
+    renderSummary();
+  }
+
+  function renderSummary(){
+    const os=document.getElementById('osItems');
+    if(!cartItems.length){os.innerHTML='<div style="text-align:center;padding:1rem;color:var(--stone);font-size:.82rem;">Giỏ hàng trống</div>';document.getElementById('placeOrderBtn').disabled=true;}
+    else{os.innerHTML=cartItems.map(i=>'<div class="os-item"><img src="'+i.img+'" class="os-item-img" onerror="this.style.background=\'var(--paper-deep)\';this.removeAttribute(\'src\');"><div style="flex:1;min-width:0;"><div class="os-item-name">'+i.name+'</div><div class="os-item-bottom"><div class="os-item-qty-ctrl"><button onclick="updateCheckoutQty('+i.cartItemId+','+(i.qty-1)+')">\u2212</button><span>'+i.qty+'</span><button onclick="updateCheckoutQty('+i.cartItemId+','+(i.qty+1)+')">+</button></div><button class="os-item-remove" onclick="removeCheckoutItem('+i.cartItemId+')" title="Xóa">\u2715</button></div></div><div class="os-item-price">'+fmtVnd(i.price*i.qty)+'</div></div>').join('');document.getElementById('placeOrderBtn').disabled=false;}
+    const sub=cartItems.reduce((s,i)=>s+i.price*i.qty,0);
+    const disc=couponDiscount;
+    const total=sub-disc+shippingFee;
+    document.getElementById('osItemCount').textContent=cartItems.reduce((s,i)=>s+i.qty,0);
+    document.getElementById('osSubtotal').textContent=fmtVnd(sub);
+    document.getElementById('osShipping').textContent=shippingFee===0?'Miễn phí':fmtVnd(shippingFee);
+    const dr=document.getElementById('osDiscountRow');
+    if(disc>0){dr.style.display='flex';document.getElementById('osDiscount').textContent='-'+fmtVnd(disc);}else{dr.style.display='none';}
+    document.getElementById('osTotal').textContent=fmtVnd(total);
+  }
+
+  window.selectShip=function(el){document.querySelectorAll('.co-ship-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');shippingFee=parseInt(el.dataset.fee)||0;renderSummary();};
+  window.selectPayment=function(val){document.querySelectorAll('.co-pay-opt').forEach(m=>m.classList.remove('selected'));const c=document.querySelector('input[name="payment"]:checked');if(c)c.closest('.co-pay-opt').classList.add('selected');};
+
+  document.getElementById('applyCouponBtn').addEventListener('click',async()=>{
+    const code=document.getElementById('couponInput').value.trim();
+    const msg=document.getElementById('couponMsg');
+    if(!code){msg.textContent='Vui lòng nhập mã giảm giá';msg.style.color='#e74c3c';msg.style.display='block';return;}
+    const sub=cartItems.reduce((s,i)=>s+i.price*i.qty,0);
+    try{const res=await fetch('/api/public/coupons/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code,orderAmount:sub})});const data=await res.json();
+    if(data.success&&data.data){couponDiscount=data.data.discount;appliedCouponCode=code;document.getElementById('osDiscountRow').style.display='flex';document.getElementById('osDiscount').textContent='-'+fmtVnd(couponDiscount);msg.textContent='\u2713 Áp dụng thành công! Giảm '+fmtVnd(couponDiscount);msg.style.color='var(--sage)';msg.style.display='block';}
+    else{appliedCouponCode=null;couponDiscount=0;msg.textContent='\u2717 '+(data.message||'Mã không hợp lệ');msg.style.color='#e74c3c';msg.style.display='block';}
+    }catch(e){appliedCouponCode=null;couponDiscount=0;msg.textContent='\u2717 Lỗi kiểm tra mã giảm giá';msg.style.color='#e74c3c';msg.style.display='block';}
+    renderSummary();
+  });
+
+  function mapPayment(val){return{cod:'COD',bank_transfer:'BANK_TRANSFER'}[val]||'COD';}
+
+  window.updateCheckoutQty=async function(cartItemId,newQty){
+    if(newQty<=0){window.removeCheckoutItem(cartItemId);return;}
+    try{const res=await fetch('/api/cart/items/'+cartItemId,{method:'PUT',headers:authHeaders(),body:JSON.stringify({quantity:newQty})});const data=await res.json();if(data.success){const item=cartItems.find(i=>i.cartItemId===cartItemId);if(item){item.qty=newQty;}renderSummary();}else{alert(data.message||'Lỗi');}}catch(e){alert('Lỗi kết nối.');}
+  };
+  window.removeCheckoutItem=async function(cartItemId){
+    if(!confirm('Xóa sản phẩm này?'))return;
+    try{const res=await fetch('/api/cart/items/'+cartItemId,{method:'DELETE',headers:authHeaders()});const data=await res.json();if(data.success){cartItems=cartItems.filter(i=>i.cartItemId!==cartItemId);renderSummary();}else{alert(data.message||'Lỗi');}}catch(e){alert('Lỗi kết nối.');}
+  };
+
+  document.getElementById('placeOrderBtn').addEventListener('click',async function(){
+    if(!cartItems.length)return;
+    const req=[{id:'co_fname',m:'Nhập họ'},{id:'co_lname',m:'Nhập tên'},{id:'co_email',m:'Nhập email'},{id:'co_phone',m:'Nhập SĐT'},{id:'co_address',m:'Nhập địa chỉ'},{id:'co_province',m:'Chọn tỉnh/thành'},{id:'co_district',m:'Nhập quận/huyện'}];
+    for(const r of req){const el=document.getElementById(r.id);if(!el.value.trim()){el.classList.add('error');el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();return;}else el.classList.remove('error');}
+    const btn=this;btn.disabled=true;btn.innerHTML='<iconify-icon icon="tabler:loader-2" style="animation:spin 1s linear infinite;"></iconify-icon> Đang xử lý...';
+    try{
+      const f=document.getElementById('co_fname').value.trim(),l=document.getElementById('co_lname').value.trim();
+      const a=document.getElementById('co_address').value.trim(),p=document.getElementById('co_province').value;
+      const d=document.getElementById('co_district').value.trim(),w=document.getElementById('co_ward').value.trim();
+      const n=document.getElementById('co_note').value.trim();
+      const addr=[a,w?'P.'+w:'',d,p].filter(Boolean).join(', ');
+      const pm=document.querySelector('input[name="payment"]:checked');
+      const paymentCode=mapPayment(pm?pm.value:'cod');
+      const res=await fetch('/api/orders',{method:'POST',headers:authHeaders(),body:JSON.stringify({shippingAddress:n?addr+' \u2014 '+n:addr,paymentMethodCode:paymentCode,couponCode:appliedCouponCode||null})});
+      const data=await res.json();
+      if(data.success&&data.data){
+        const o=data.data;
+        if(paymentCode==='BANK_TRANSFER'){
+          currentOrderId=o.orderId;
+          document.getElementById('checkoutForm').style.display='none';
+          loadPaymentInfo(o.orderId);
+        }else{
+          document.getElementById('orderNum').textContent='#PC-'+o.orderId;
+          document.getElementById('checkoutForm').style.display='none';
+          document.getElementById('checkoutSuccess').classList.add('vis');
+          window.scrollTo({top:0,behavior:'smooth'});
+        }
+      }else{alert(data.message||'Đặt hàng thất bại.');btn.disabled=false;btn.innerHTML='<iconify-icon icon="tabler:lock"></iconify-icon> Đặt hàng';}
+    }catch(e){alert('Lỗi kết nối.');btn.disabled=false;btn.innerHTML='<iconify-icon icon="tabler:lock"></iconify-icon> Đặt hàng';}
+  });
+
+  document.querySelectorAll('.co-i,.co-sel').forEach(el=>el.addEventListener('input',()=>el.classList.remove('error')));
+
+  async function loadShipping(){
+    try{const res=await fetch('/api/shipping-partners',{headers:authHeaders()});const data=await res.json();
+    if(data.success&&data.data&&data.data.length){const c=document.querySelector('.co-ship');c.innerHTML=data.data.map((sp,i)=>'<div class="co-ship-opt '+(i===0?'selected':'')+'" data-fee="'+(sp.baseFee||0)+'" onclick="selectShip(this)"><span class="co-ship-icon">'+(i===0?'\ud83d\ude9a':i===1?'\u26a1':'\ud83c\udfce\ufe0f')+'</span><span class="co-ship-name">'+sp.name+'</span><span class="co-ship-price '+(sp.baseFee===0?'co-ship-free':'')+'">'+(sp.baseFee===0?'Miễn phí':fmtVnd(sp.baseFee))+'</span></div>').join('');if(data.data.length)shippingFee=data.data[0].baseFee||0;}}catch(e){}
+  }
+
+  /* === QR PAYMENT === */
+  async function loadPaymentInfo(orderId){
+    try{
+      const res=await fetch('/api/orders/'+orderId+'/payment',{headers:authHeaders()});
+      const data=await res.json();
+      if(!data.success){alert(data.message);return;}
+      const info=data.data;
+      document.getElementById('qrImage').src=info.qrUrl;
+      document.getElementById('qrBankName').textContent=info.bankName;
+      document.getElementById('qrAccountNumber').textContent=info.accountNumber;
+      document.getElementById('qrAccountHolder').textContent=info.accountHolder;
+      document.getElementById('qrAmount').textContent=fmtVnd(info.amount);
+      document.getElementById('qrOrderCode').textContent=info.orderCode;
+      if(info.customerConfirmedAt){document.getElementById('markTransferredBtn').style.display='none';}
+      document.getElementById('qrOverlay').classList.add('vis');
+      startPolling(orderId);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }catch(e){alert('Lỗi tải thông tin thanh toán.');}
+  }
+
+  function startPolling(orderId){
+    if(pollInterval)clearInterval(pollInterval);
+    pollInterval=setInterval(async()=>{
+      try{
+        const res=await fetch('/api/orders/'+orderId+'/payment/status',{headers:authHeaders()});
+        const data=await res.json();
+        if(data.success){
+          if(data.data.paymentStatus==='PAID'){
+            clearInterval(pollInterval);clearInterval(countdownInterval);
+            document.getElementById('qrStatusText').className='qr-status success';
+            document.getElementById('qrStatusText').textContent='\u2705 Thanh toán thành công!';
+            setTimeout(()=>window.location.href='orders.html',2000);
+          }else if(data.data.paymentStatus==='EXPIRED'){
+            clearInterval(pollInterval);clearInterval(countdownInterval);
+            document.getElementById('qrStatusText').className='qr-status expired';
+            document.getElementById('qrStatusText').textContent='\u2717 Đơn hàng đã hết hạn thanh toán';
+          }
+        }
+      }catch(e){}
+    },5000);
+  }
+
+  window.markTransferred=async function(){
+    if(!currentOrderId)return;
+    try{
+      const res=await fetch('/api/orders/'+currentOrderId+'/payment/mark-transferred',{method:'PUT',headers:authHeaders()});
+      const data=await res.json();
+      if(data.success){
+        closeQrModal();
+        window.location.href='orders.html?orderConfirmed='+currentOrderId;
+      }else{alert(data.message);}
+    }catch(e){alert('Lỗi kết nối.');}
+  };
+
+  window.cancelOrderFromQr=async function(){
+    if(!currentOrderId)return;
+    if(!confirm('Bạn có chắc muốn hủy đơn hàng này?'))return;
+    try{
+      const res=await fetch('/api/orders/'+currentOrderId+'/cancel',{method:'POST',headers:authHeaders()});
+      const data=await res.json();
+      if(data.success){closeQrModal();window.location.href='orders.html';}
+      else{alert(data.message);}
+    }catch(e){alert('Lỗi kết nối.');}
+  };
+
+  window.closeQrModal=function(){
+    if(pollInterval)clearInterval(pollInterval);
+    if(countdownInterval)clearInterval(countdownInterval);
+    document.getElementById('qrOverlay').classList.remove('vis');
+  };
+
+  window.copyToClipboard=function(elId){
+    const text=document.getElementById(elId).textContent;
+    navigator.clipboard.writeText(text).then(()=>{
+      const btn=document.querySelector('[onclick="copyToClipboard(\''+elId+'\')"]');
+      if(btn){const orig=btn.innerHTML;btn.innerHTML='<iconify-icon icon="tabler:check"></iconify-icon> Đã copy';setTimeout(()=>btn.innerHTML=orig,1500);}
+    }).catch(()=>{});
+  };
+
+  loadCart();loadShipping();
+})();
+</script>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+</body>
+</html>

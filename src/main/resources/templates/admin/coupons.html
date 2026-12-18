@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mã giảm giá — PetCore Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/admin/css/admin-theme.css">
+</head>
+<body>
+  <div class="admin-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span>Pet<span class="copper">Core</span></span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Tổng quan</div>
+        <a href="dashboard"><i class="bi bi-grid-1x2-fill nav-icon"></i> Dashboard</a>
+        <div class="nav-label">Quản lý</div>
+        <a href="products"><i class="bi bi-box-seam-fill nav-icon"></i> Sản phẩm</a>
+        <a href="categories"><i class="bi bi-tags-fill nav-icon"></i> Danh mục</a>
+        <a href="brands"><i class="bi bi-award-fill nav-icon"></i> Thương hiệu</a>
+        <a href="orders"><i class="bi bi-receipt-cutoff nav-icon"></i> Đơn hàng</a>
+        <a href="users"><i class="bi bi-people-fill nav-icon"></i> Người dùng</a>
+        <a href="coupons" class="active"><i class="bi bi-ticket-perforated-fill nav-icon"></i> Mã giảm giá</a>
+        <a href="reviews"><i class="bi bi-star-fill nav-icon"></i> Đánh giá</a>
+        <a href="notifications"><i class="bi bi-bell-fill nav-icon"></i> Thông báo</a>
+        <a href="shipping"><i class="bi bi-truck"></i> Vận chuyển</a>
+        <div class="nav-label">Dữ liệu</div>
+        <a href="rag"><i class="bi bi-journal-text nav-icon"></i> Cơ sở tri thức (RAG)</a>
+        <a href="stats"><i class="bi bi-bar-chart-line-fill nav-icon"></i> Thống kê</a>
+        <a href="care-schedules"><i class="bi bi-calendar-check-fill nav-icon"></i> Lịch chăm sóc</a>
+      </nav>
+      <div class="sidebar-footer"><a href="#" id="logoutBtn">&#10179; Đăng xuất</a></div>
+    </aside>
+    <div class="sidebar-overlay"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle">&#9776;</button>
+        <h2>Mã giảm giá</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-avatar">
+          <div class="avatar-circle">A</div>
+          <span class="admin-name">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="alertArea"></div>
+      <div class="toolbar">
+        <div class="toolbar-left"></div>
+        <div class="toolbar-right">
+          <button class="btn btn-primary" onclick="openCouponModal()">+ Thêm mã giảm giá</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body p-0 table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Mã</th><th>Loại</th><th>Giá trị</th><th>Đơn tối thiểu</th><th>Giảm tối đa</th><th>Thời hạn</th><th>Lượt dùng</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="couponTable"><tr><td colspan="10" class="empty-state"><p>Đang tải...</p></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="couponModal">
+    <div class="modal-box" style="max-width:550px">
+      <div class="modal-header">
+        <h3 id="couponModalTitle">Thêm mã giảm giá</h3>
+        <button class="modal-close" onclick="closeCouponModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editCouponId">
+        <div class="form-group">
+          <label for="couponCode">Mã giảm giá</label>
+          <input type="text" class="form-control" id="couponCode" placeholder="Ví dụ: SALE20" style="text-transform:uppercase">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group">
+            <label for="discountType">Loại giảm</label>
+            <select class="form-control" id="discountType">
+              <option value="PERCENT">Phần trăm (%)</option>
+              <option value="FIXED">Cố định (VNĐ)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="discountValue">Giá trị giảm</label>
+            <input type="number" class="form-control" id="discountValue" min="0" step="0.01" placeholder="20">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group">
+            <label for="minOrderAmount">Đơn tối thiểu (VNĐ)</label>
+            <input type="number" class="form-control" id="minOrderAmount" min="0" step="1000" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="maxDiscountAmount">Giảm tối đa (VNĐ)</label>
+            <input type="number" class="form-control" id="maxDiscountAmount" min="0" step="1000" placeholder="Không giới hạn">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group">
+            <label for="startDate">Ngày bắt đầu</label>
+            <input type="datetime-local" class="form-control" id="startDate">
+          </div>
+          <div class="form-group">
+            <label for="endDate">Ngày kết thúc</label>
+            <input type="datetime-local" class="form-control" id="endDate">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group">
+            <label for="usageLimit">Lượt dùng tối đa (0 = không giới hạn)</label>
+            <input type="number" class="form-control" id="usageLimit" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label for="couponActive">Trạng thái</label>
+            <select class="form-control" id="couponActive">
+              <option value="true">Hoạt động</option>
+              <option value="false">Tạm tắt</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeCouponModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="saveCoupon()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let coupons = [];
+
+    async function loadCoupons() {
+      try {
+        const res = await AdminApp.api('/admin/coupons');
+        if (res && res.success) { coupons = res.data; renderCoupons(); }
+      } catch (e) { console.error(e); }
+    }
+
+    function renderCoupons() {
+      const tbody = document.getElementById('couponTable');
+      if (!coupons || coupons.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><p>Không có mã giảm giá</p></td></tr>';
+        return;
+      }
+      tbody.innerHTML = coupons.map(c => {
+        const typeLabel = c.discountType === 'PERCENT' ? '%' : 'VNĐ';
+        const valueLabel = c.discountType === 'PERCENT' ? c.discountValue + '%' : AdminApp.formatCurrency(c.discountValue);
+        const minOrder = c.minOrderAmount ? AdminApp.formatCurrency(c.minOrderAmount) : '-';
+        const maxDiscount = c.maxDiscountAmount ? AdminApp.formatCurrency(c.maxDiscountAmount) : '-';
+        const period = (c.startDate ? AdminApp.formatDateShort(c.startDate) : '?') + ' → ' + (c.endDate ? AdminApp.formatDateShort(c.endDate) : '∞');
+        const usage = (c.usageLimit > 0) ? c.usedCount + '/' + c.usageLimit : c.usedCount + '/∞';
+        const statusBadge = c.active
+          ? '<span class="badge badge-COMPLETED">Hoạt động</span>'
+          : '<span class="badge badge-CANCELLED">Tắt</span>';
+        return `<tr>
+          <td>${c.couponId}</td>
+          <td><strong style="color:var(--copper);font-family:monospace;font-size:.95rem">${c.code}</strong></td>
+          <td>${c.discountType === 'PERCENT' ? 'Phần trăm' : 'Cố định'}</td>
+          <td><strong>${valueLabel}</strong></td>
+          <td>${minOrder}</td>
+          <td>${maxDiscount}</td>
+          <td style="font-size:.8rem">${period}</td>
+          <td>${usage}</td>
+          <td>${statusBadge}</td>
+          <td>
+            <button class="btn btn-sm btn-secondary" onclick="editCoupon(${c.couponId})">Sửa</button>
+            <button class="btn btn-sm btn-secondary" onclick="toggleCoupon(${c.couponId})">${c.active ? 'Tắt' : 'Bật'}</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteCoupon(${c.couponId})">Xóa</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function openCouponModal(c) {
+      document.getElementById('editCouponId').value = c ? c.couponId || '' : '';
+      document.getElementById('couponModalTitle').textContent = c ? 'Sửa mã giảm giá' : 'Thêm mã giảm giá';
+      document.getElementById('couponCode').value = c ? c.code || '' : '';
+      document.getElementById('discountType').value = c ? c.discountType || 'PERCENT' : 'PERCENT';
+      document.getElementById('discountValue').value = c ? c.discountValue || '' : '';
+      document.getElementById('minOrderAmount').value = c ? c.minOrderAmount || '' : '';
+      document.getElementById('maxDiscountAmount').value = c ? c.maxDiscountAmount || '' : '';
+      document.getElementById('startDate').value = c && c.startDate ? c.startDate.substring(0, 16).replace(' ', 'T') : '';
+      document.getElementById('endDate').value = c && c.endDate ? c.endDate.substring(0, 16).replace(' ', 'T') : '';
+      document.getElementById('usageLimit').value = c ? c.usageLimit || 0 : 0;
+      document.getElementById('couponActive').value = c ? String(c.active) : 'true';
+      document.getElementById('couponModal').classList.add('show');
+    }
+
+    function closeCouponModal() { document.getElementById('couponModal').classList.remove('show'); }
+
+    function editCoupon(id) { const c = coupons.find(x => x.couponId === id); if (c) openCouponModal(c); }
+
+    async function deleteCoupon(id) {
+      if (!confirm('Bạn có chắc muốn xóa mã giảm giá này?')) return;
+      try {
+        const res = await AdminApp.api(`/admin/coupons/${id}`, { method: 'DELETE' });
+        if (res && res.success) { await loadCoupons(); AdminApp.showAlert(document.getElementById('alertArea'), 'Đã xóa mã giảm giá', 'success'); }
+        else AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi xóa');
+      } catch (e) { AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối'); }
+    }
+
+    async function toggleCoupon(id) {
+      try {
+        const res = await AdminApp.api(`/admin/coupons/${id}/toggle`, { method: 'PUT' });
+        if (res && res.success) { await loadCoupons(); AdminApp.showAlert(document.getElementById('alertArea'), 'Đã cập nhật', 'success'); }
+      } catch (e) { AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối'); }
+    }
+
+    async function saveCoupon() {
+      const id = document.getElementById('editCouponId').value;
+      const body = {
+        code: document.getElementById('couponCode').value.trim(),
+        discountType: document.getElementById('discountType').value,
+        discountValue: parseFloat(document.getElementById('discountValue').value) || 0,
+        minOrderAmount: parseFloat(document.getElementById('minOrderAmount').value) || 0,
+        maxDiscountAmount: parseFloat(document.getElementById('maxDiscountAmount').value) || null,
+        startDate: document.getElementById('startDate').value ? document.getElementById('startDate').value.replace('T', ' ') + ':00' : null,
+        endDate: document.getElementById('endDate').value ? document.getElementById('endDate').value.replace('T', ' ') + ':00' : null,
+        usageLimit: parseInt(document.getElementById('usageLimit').value) || 0,
+        active: document.getElementById('couponActive').value === 'true'
+      };
+      if (!body.code) { AdminApp.showAlert(document.getElementById('alertArea'), 'Vui lòng nhập mã giảm giá'); return; }
+      try {
+        let res;
+        if (id) { res = await AdminApp.api(`/admin/coupons/${id}`, { method: 'PUT', body: JSON.stringify(body) }); }
+        else { res = await AdminApp.api('/admin/coupons', { method: 'POST', body: JSON.stringify(body) }); }
+        if (res && res.success) { closeCouponModal(); await loadCoupons(); AdminApp.showAlert(document.getElementById('alertArea'), id ? 'Đã cập nhật' : 'Đã thêm mã giảm giá', 'success'); }
+        else AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi lưu');
+      } catch (e) { AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối'); }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadCoupons);
+  </script>
+</body>
+</html>

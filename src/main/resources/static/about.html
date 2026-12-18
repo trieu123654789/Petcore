@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <title>Giới thiệu — PetCore</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tìm hiểu về PetCore — nền tảng chăm sóc thú cưng thông minh với AI tư vấn, quản lý hồ sơ sức khỏe và cửa hàng trực tuyến.">
+  <meta name="keywords" content="giới thiệu petcore, về petcore, chăm sóc thú cưng, AI thú y">
+  <meta name="author" content="PetCore">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+  <link rel="stylesheet" type="text/css" href="css/vendor.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── HERO ── */
+    .about-hero {
+      background: linear-gradient(135deg, var(--paper) 0%, var(--paper-deep) 55%, var(--copper-soft) 100%);
+      padding: clamp(4rem, 8vw, 7rem) 0 clamp(3rem, 6vw, 5rem);
+      position: relative;
+      overflow: hidden;
+    }
+    .about-hero::before {
+      content:'';position:absolute;width:500px;height:500px;border-radius:50%;
+      background:radial-gradient(circle,var(--copper-soft) 0%,transparent 70%);
+      top:-200px;right:-100px;opacity:.45;pointer-events:none;
+    }
+    .about-hero::after {
+      content:'';position:absolute;width:320px;height:320px;border-radius:50%;
+      background:radial-gradient(circle,var(--sage-soft) 0%,transparent 70%);
+      bottom:-120px;left:-60px;opacity:.35;pointer-events:none;
+    }
+    .about-hero-inner { position:relative;z-index:1;text-align:center;max-width:720px;margin:0 auto; }
+    .about-hero-eyebrow { display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1.2rem;background:var(--copper);color:#fff;border-radius:var(--radius-pill);font-size:.82rem;font-weight:600;margin-bottom:1.5rem; }
+    .about-hero-title { font-family:var(--display-font);font-size:clamp(2.2rem,5vw,3.5rem);font-weight:500;color:var(--ink);line-height:1.15;margin-bottom:1rem; }
+    .about-hero-title span { color:var(--copper); }
+    .about-hero-sub { color:var(--stone);font-size:1.1rem;line-height:1.7;max-width:560px;margin:0 auto; }
+
+    /* ── INTRO ── */
+    .about-intro { padding:clamp(3rem,5vw,4.5rem) 0; }
+    .about-intro-inner { display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center; }
+    .about-intro-text h2 { font-family:var(--display-font);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:500;color:var(--ink);margin-bottom:1rem;line-height:1.2; }
+    .about-intro-text h2 span { color:var(--copper); }
+    .about-intro-text p { color:var(--stone);font-size:.95rem;line-height:1.75;margin-bottom:1rem; }
+    .about-intro-img { position:relative;border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 20px 60px rgba(33,27,21,.1); }
+    .about-intro-img img { width:100%;display:block; }
+    .about-intro-badge { position:absolute;top:1.5rem;left:1.5rem;background:var(--copper);color:#fff;padding:.6rem 1.2rem;border-radius:var(--radius-pill);font-size:.8rem;font-weight:700;box-shadow:0 8px 24px rgba(184,112,63,.3); }
+    @media(max-width:767px) {
+      .about-intro-inner { grid-template-columns:1fr; }
+    }
+
+    /* ── MISSION & VISION ── */
+    .mv-section { padding:clamp(3rem,5vw,4.5rem) 0; background:var(--paper-soft); }
+    .mv-grid { display:grid;grid-template-columns:1fr 1fr;gap:2rem; }
+    .mv-card { background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:2.5rem 2rem;text-align:center;transition:all .25s var(--ease);position:relative;overflow:hidden; }
+    .mv-card:hover { transform:translateY(-4px);box-shadow:0 12px 40px rgba(33,27,21,.08); }
+    .mv-card::before { content:'';position:absolute;top:0;left:0;right:0;height:4px; }
+    .mv-card.mission::before { background:linear-gradient(90deg,var(--copper),var(--copper-soft)); }
+    .mv-card.vision::before { background:linear-gradient(90deg,var(--sage),var(--sage-soft)); }
+    .mv-icon { width:72px;height:72px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1.2rem; }
+    .mv-icon.mission-icon { background:rgba(184,112,63,.1); }
+    .mv-icon.vision-icon { background:rgba(91,107,77,.1); }
+    .mv-card h3 { font-family:var(--display-font);font-size:1.3rem;font-weight:600;color:var(--ink);margin-bottom:.75rem; }
+    .mv-card p { color:var(--stone);font-size:.9rem;line-height:1.7;margin:0; }
+    @media(max-width:767px) {
+      .mv-grid { grid-template-columns:1fr; }
+    }
+
+    /* ── CORE VALUES ── */
+    .values-section { padding:clamp(3rem,5vw,4.5rem) 0; }
+    .values-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem; }
+    .value-card { background:var(--paper-soft);border:1px solid var(--line);border-radius:var(--radius-md);padding:2rem 1.5rem;text-align:center;transition:all .25s var(--ease); }
+    .value-card:hover { transform:translateY(-4px);box-shadow:0 12px 40px rgba(33,27,21,.08);border-color:var(--copper-soft); }
+    .value-icon { font-size:2.2rem;margin-bottom:1rem;display:block; }
+    .value-card h4 { font-family:var(--display-font);font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:.5rem; }
+    .value-card p { color:var(--stone);font-size:.85rem;line-height:1.6;margin:0; }
+    @media(max-width:991px) { .values-grid { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:575px) { .values-grid { grid-template-columns:1fr; } }
+
+    /* ── COMMITMENTS ── */
+    .commit-section { padding:clamp(3rem,5vw,4.5rem) 0; background:var(--paper-soft); }
+    .commit-grid { display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem; }
+    .commit-card { display:flex;align-items:flex-start;gap:1.25rem;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:1.75rem 1.5rem;transition:all .25s var(--ease); }
+    .commit-card:hover { transform:translateY(-3px);box-shadow:0 10px 32px rgba(33,27,21,.07); }
+    .commit-icon-wrap { flex-shrink:0;width:52px;height:52px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;background:rgba(184,112,63,.1);color:var(--copper);font-size:1.3rem; }
+    .commit-card h4 { font-family:var(--display-font);font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:.35rem; }
+    .commit-card p { color:var(--stone);font-size:.85rem;line-height:1.6;margin:0; }
+    @media(max-width:767px) { .commit-grid { grid-template-columns:1fr; } }
+
+    /* ── TEAM ── */
+    .team-section { padding:clamp(3rem,5vw,4.5rem) 0; }
+    .team-inner { text-align:center;max-width:640px;margin:0 auto; }
+    .team-inner h2 { font-family:var(--display-font);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:500;color:var(--ink);margin-bottom:1rem; }
+    .team-inner h2 span { color:var(--copper); }
+    .team-inner p { color:var(--stone);font-size:.95rem;line-height:1.75;margin-bottom:1.5rem; }
+    .team-avatars { display:flex;justify-content:center;gap:0; }
+    .team-avatar { width:52px;height:52px;border-radius:50%;border:3px solid var(--paper);background:var(--copper-soft);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-left:-12px;transition:transform .2s var(--ease); }
+    .team-avatar:first-child { margin-left:0; }
+    .team-avatar:hover { transform:translateY(-4px);z-index:1; }
+
+    /* ── STATS ── */
+    .about-stats { padding:clamp(3rem,5vw,4.5rem) 0; background:var(--paper-soft); }
+    .stats-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem; }
+    .stat-card { background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:2rem 1.5rem;text-align:center;transition:all .25s var(--ease); }
+    .stat-card:hover { transform:translateY(-4px);box-shadow:0 12px 40px rgba(33,27,21,.08); }
+    .stat-num { font-family:var(--display-font);font-size:2.5rem;font-weight:600;color:var(--copper);line-height:1;margin-bottom:.25rem; }
+    .stat-lbl { font-size:.85rem;color:var(--stone);font-weight:500; }
+    @media(max-width:767px) { .stats-grid { grid-template-columns:repeat(2,1fr); } }
+
+    /* ── CTA ── */
+    .about-cta { padding:clamp(3rem,5vw,4.5rem) 0; }
+    .cta-box {
+      background:linear-gradient(135deg,var(--ink) 0%,#2c2015 60%,#3d2c1e 100%);
+      border-radius:var(--radius-lg);padding:3.5rem;text-align:center;position:relative;overflow:hidden;
+    }
+    .cta-box::before { content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(184,112,63,.2) 0%,transparent 70%);top:-150px;right:-100px;pointer-events:none; }
+    .cta-box::after { content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(91,107,77,.15) 0%,transparent 70%);bottom:-100px;left:-80px;pointer-events:none; }
+    .cta-box h2 { font-family:var(--display-font);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:500;color:var(--paper);margin-bottom:.75rem;position:relative; }
+    .cta-box p { color:rgba(247,241,230,.65);font-size:1rem;margin-bottom:2rem;position:relative; }
+    .cta-buttons { display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;position:relative; }
+  </style>
+</head>
+
+<body>
+  <div id="page-transition"></div>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <defs>
+      <symbol id="arrow-right" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M17.92 11.62a1 1 0 0 0-.21-.33l-5-5a1 1 0 0 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1 1 0 0 0 0 1.42a1 1 0 0 0 1.42 0l5-5a1 1 0 0 0 .21-.33a1 1 0 0 0 0-.76Z" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="preloader-wrapper"><div class="preloader"></div></div>
+
+  <div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="offcanvasCart">
+    <div class="offcanvas-header px-3 pt-3 pb-2 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <h6 class="fw-bold mb-0">Giỏ hàng</h6>
+        <span class="cart-count-badge" style="display:none;">0</span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-3 d-flex flex-column">
+      <div class="cart-items-list flex-grow-1" id="cart-items-list">
+        <div class="text-center py-5 text-muted"><iconify-icon icon="mdi:cart-outline" style="font-size:2.5rem;opacity:.3;"></iconify-icon><p class="mt-2 small mb-0">Giỏ hàng trống</p></div>
+      </div>
+      <div class="cart-total-row" id="cart-total-row" style="display:none;">
+        <span class="fw-semibold">Tạm tính</span>
+        <span class="cart-total-price fw-bold" id="cart-total-price">0đ</span>
+      </div>
+      <a href="checkout.html" class="waggy-btn waggy-btn-primary w-100 mt-3" id="checkout-btn" style="display:none;">Thanh toán</a>
+      <a href="#" class="waggy-btn waggy-btn-ghost w-100 mt-2" data-bs-dismiss="offcanvas">Tiếp tục mua sắm</a>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="offcanvasSearch">
+    <div class="offcanvas-header px-4 pt-4 border-bottom">
+      <h5 class="fw-bold mb-0">Tìm kiếm</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-4">
+      <div class="offcanvas-search-bar mt-3">
+        <iconify-icon icon="tabler:search" class="offcanvas-search-icon"></iconify-icon>
+        <input type="text" placeholder="Tìm sản phẩm, thương hiệu..." autofocus />
+      </div>
+      <p class="text-muted small mt-4 mb-2">Tìm kiếm phổ biến</p>
+      <div class="search-chips d-flex flex-wrap gap-2">
+        <a href="shop.html" class="search-chip">Thức ăn chó</a>
+        <a href="shop.html" class="search-chip">Đồ chơi mèo</a>
+        <a href="shop.html" class="search-chip">Quần áo pet</a>
+        <a href="shop.html" class="search-chip">Phụ kiện</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar">
+    <div class="offcanvas-header px-4">
+      <img src="images/logo 2.png" alt="PetCore" style="height:40px;">
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-4">
+      <ul class="mobile-nav-list list-unstyled">
+        <li><a href="index.html" class="mobile-nav-link">Trang chủ</a></li>
+        <li><a href="shop.html" class="mobile-nav-link">Cửa hàng</a></li>
+        <li><a href="chatbot.html" class="mobile-nav-link">Tư vấn AI</a></li>
+        <li><a href="dashboard.html" class="mobile-nav-link">Hồ sơ sức khỏe</a></li>
+        <li><a href="about.html" class="mobile-nav-link active">Giới thiệu</a></li>
+      </ul>
+      <hr>
+      <div class="d-flex gap-3 mt-3">
+        <a href="login.html" class="icon-action-btn" data-auth-account><iconify-icon icon="healthicons:person" class="fs-5"></iconify-icon></a>
+        <a href="wishlist.html" class="icon-action-btn" data-auth-wishlist><iconify-icon icon="mdi:heart-outline" class="fs-5"></iconify-icon></a>
+        <a href="#" class="icon-action-btn" data-auth-cart data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart">
+          <iconify-icon icon="mdi:cart-outline" class="fs-5"></iconify-icon>
+          <span class="cart-badge-xs">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="announcement-bar" role="banner" aria-label="Khuyến mãi">
+    <div class="announcement-track">
+      <div class="announcement-content">
+        <span>🐾 Miễn phí vận chuyển cho đơn từ 500K</span>
+        <span class="ann-dot">·</span>
+        <span>Giảm 20% với mã <strong>PETCORE20</strong></span>
+        <span class="ann-dot">·</span>
+        <span>Sản phẩm mới mỗi tuần 🐕</span>
+        <span class="ann-dot">·</span>
+        <span>🐾 Miễn phí vận chuyển cho đơn từ 500K</span>
+        <span class="ann-dot">·</span>
+        <span>Giảm 20% với mã <strong>PETCORE20</strong></span>
+        <span class="ann-dot">·</span>
+        <span>Sản phẩm mới mỗi tuần 🐕</span>
+        <span class="ann-dot">·</span>
+      </div>
+    </div>
+  </div>
+
+  <header id="main-header">
+    <div class="container-xl">
+      <div class="header-inner">
+        <a href="index.html" class="header-logo">
+          <img src="images/logo 2.png" alt="PetCore Logo" style="max-height:46px;">
+        </a>
+        <div class="header-search-pill d-none d-lg-flex">
+          <iconify-icon icon="tabler:search" class="search-pill-icon"></iconify-icon>
+          <input type="text" placeholder="Tìm 500+ sản phẩm cho thú cưng..." id="header-search-input">
+        </div>
+        <nav class="header-nav d-none d-lg-flex align-items-center gap-1">
+          <a href="index.html" class="header-nav-link">Trang chủ</a>
+          <a href="shop.html" class="header-nav-link">Cửa hàng</a>
+          <a href="chatbot.html" class="header-nav-link">Tư vấn AI</a>
+          <a href="dashboard.html" class="header-nav-link">Hồ sơ sức khỏe</a>
+          <a href="about.html" class="header-nav-link active">Giới thiệu</a>
+        </nav>
+        <div class="header-icons d-flex align-items-center gap-2">
+          <a href="login.html" class="icon-action-btn d-none d-lg-flex" title="Tài khoản" data-auth-account>
+            <iconify-icon icon="healthicons:person" class="fs-5"></iconify-icon>
+          </a>
+          <a href="wishlist.html" class="icon-action-btn d-none d-lg-flex" title="Yêu thích" data-auth-wishlist>
+            <iconify-icon icon="mdi:heart-outline" class="fs-5"></iconify-icon>
+          </a>
+          <a href="#" class="icon-action-btn d-none d-lg-flex" title="Thông báo" id="notif-bell" onclick="PetCoreNotif.toggle();return false;" style="position:relative;">
+            <iconify-icon icon="mdi:bell-outline" class="fs-5"></iconify-icon>
+            <span id="notif-badge" style="display:none;background:var(--copper);position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;font-size:11px;line-height:18px;text-align:center;color:#fff;border-radius:50%;padding:0 4px;font-weight:600;pointer-events:none;">0</span>
+          </a>
+          <a href="#" class="icon-action-btn cart-trigger" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart"
+            title="Giỏ hàng" data-auth-cart>
+            <iconify-icon icon="mdi:cart-outline" class="fs-5"></iconify-icon>
+            <span class="cart-badge-float">0</span>
+          </a>
+          <button class="icon-action-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
+            id="mobile-menu-btn">
+            <iconify-icon icon="tabler:menu-2" class="fs-5"></iconify-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════
+       1. HERO SECTION
+  ══════════════════════════════════════ -->
+  <section class="about-hero">
+    <div class="container">
+      <div class="about-hero-inner">
+        <div class="about-hero-eyebrow reveal-up">
+          <iconify-icon icon="tabler:paw"></iconify-icon> Về PetCore
+        </div>
+        <h1 class="about-hero-title reveal-up del-1">Về <span>PetCore</span></h1>
+        <p class="about-hero-sub reveal-up del-2">Hệ thống quản lý thú cưng toàn diện hàng đầu Việt Nam — nơi công nghệ meets tình yêu thương dành cho những thành viên nhỏ trong gia đình bạn.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       2. GIỚI THIỆU (ABOUT)
+  ══════════════════════════════════════ -->
+  <section class="about-intro">
+    <div class="container">
+      <div class="about-intro-inner">
+        <div class="about-intro-text reveal-up">
+          <h2>Nền tảng <span>chăm sóc thú cưng</span> thông minh</h2>
+          <p>PetCore được thành lập với sứ mệnh mang đến trải nghiệm chăm sóc thú cưng toàn diện nhất tại Việt Nam. Chúng tôi kết hợp công nghệ AI tiên tiến với tình yêu thương dành cho thú cưng để tạo ra một nền tảng hoàn chỉnh.</p>
+          <p>Từ mua sắm sản phẩm chất lượng, quản lý hồ sơ sức khỏe, đến tư vấn AI bác sĩ thú y 24/7 — PetCore là người bạn đồng hành tin cậy của mọi chủ nuôi.</p>
+          <a href="shop.html" class="waggy-btn waggy-btn-primary mt-2">Khám phá ngay →</a>
+        </div>
+        <div class="about-intro-img reveal-up del-1">
+          <img src="images/banner-img.png" alt="PetCore - Chăm sóc thú cưng">
+          <div class="about-intro-badge">🐾 Since 2024</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       3. SỨ MỆNH & TẦM NHÌN
+  ══════════════════════════════════════ -->
+  <section class="mv-section">
+    <div class="container">
+      <div class="text-center mb-5">
+        <div class="section-eyebrow reveal-up">Sứ mệnh & Tầm nhìn</div>
+        <h2 class="section-heading reveal-up del-1">Mỗi thú cưng xứng đáng được <span class="highlight-copper">chăm sóc tốt nhất</span></h2>
+      </div>
+      <div class="mv-grid">
+        <div class="mv-card mission reveal-up">
+          <div class="mv-icon mission-icon">🎯</div>
+          <h3>Sứ mệnh</h3>
+          <p>Mang đến giải pháp công nghệ toàn diện giúp việc chăm sóc thú cưng trở nên dễ dàng, khoa học và hiệu quả hơn.</p>
+        </div>
+        <div class="mv-card vision reveal-up del-1">
+          <div class="mv-icon vision-icon">🔭</div>
+          <h3>Tầm nhìn</h3>
+          <p>Trở thành nền tảng quản lý thú cưng hàng đầu Đông Nam Á, kết nối cộng đồng chủ nuôi với dịch vụ chăm sóc thú cưng tốt nhất.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       4. GIÁ TRỊ CỐT LÕI
+  ══════════════════════════════════════ -->
+  <section class="values-section">
+    <div class="container">
+      <div class="text-center mb-5">
+        <div class="section-eyebrow reveal-up">Giá trị cốt lõi</div>
+        <h2 class="section-heading reveal-up del-1">Những giá trị <span class="highlight-copper">định hình PetCore</span></h2>
+      </div>
+      <div class="values-grid">
+        <div class="value-card reveal-up">
+          <span class="value-icon">🐾</span>
+          <h4>Tình yêu thú cưng</h4>
+          <p>Mọi sản phẩm và dịch vụ đều bắt nguồn từ tình yêu thương dành cho thú cưng.</p>
+        </div>
+        <div class="value-card reveal-up del-1">
+          <span class="value-icon">🔬</span>
+          <h4>Công nghệ & Đổi mới</h4>
+          <p>Ứng dụng AI và dữ liệu lớn để mang đến trải nghiệm chăm sóc thông minh.</p>
+        </div>
+        <div class="value-card reveal-up del-2">
+          <span class="value-icon">🤝</span>
+          <h4>Cộng đồng</h4>
+          <p>Kết nối hàng nghìn chủ nuôi, bác sĩ thú y và chuyên gia dinh dưỡng.</p>
+        </div>
+        <div class="value-card reveal-up del-3">
+          <span class="value-icon">⭐</span>
+          <h4>Chất lượng dịch vụ</h4>
+          <p>Cam kết mang đến sản phẩm chính hãng và dịch vụ uy tín nhất.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       5. CAM KẾT
+  ══════════════════════════════════════ -->
+  <section class="commit-section">
+    <div class="container">
+      <div class="text-center mb-5">
+        <div class="section-eyebrow reveal-up">Cam kết của chúng tôi</div>
+        <h2 class="section-heading reveal-up del-1">Giải pháp <span class="highlight-copper">toàn diện</span> cho thú cưng</h2>
+      </div>
+      <div class="commit-grid">
+        <div class="commit-card reveal-up">
+          <div class="commit-icon-wrap">
+            <iconify-icon icon="tabler:brain"></iconify-icon>
+          </div>
+          <div>
+            <h4>Hệ thống AI tư vấn 24/7</h4>
+            <p>Chatbot AI bác sĩ thú y được huấn luyện trên hàng nghìn tài liệu chuyên môn, sẵn sàng tư vấn mọi lúc.</p>
+          </div>
+        </div>
+        <div class="commit-card reveal-up del-1">
+          <div class="commit-icon-wrap">
+            <iconify-icon icon="tabler:file-heart"></iconify-icon>
+          </div>
+          <div>
+            <h4>Hồ sơ sức khỏe kỹ thuật số</h4>
+            <p>Quản lý lịch tiêm phòng, hồ sơ bệnh án, theo dõi cân nặng và tình trạng sức khỏe thú cưng.</p>
+          </div>
+        </div>
+        <div class="commit-card reveal-up del-2">
+          <div class="commit-icon-wrap">
+            <iconify-icon icon="tabler:calendar-clock"></iconify-icon>
+          </div>
+          <div>
+            <h4>Lịch chăm sóc tự động</h4>
+            <p>Nhắc lịch tiêm phòng, tẩy giun, cắt móng và các hoạt động chăm sóc định kỳ tự động.</p>
+          </div>
+        </div>
+        <div class="commit-card reveal-up del-3">
+          <div class="commit-icon-wrap">
+            <iconify-icon icon="tabler:chart-line"></iconify-icon>
+          </div>
+          <div>
+            <h4>Theo dõi dinh dưỡng khoa học</h4>
+            <p>Tính toán khẩu phần ăn theo cân nặng, giống loài và độ tuổi, đảm bảo dinh dưỡng tối ưu.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       6. ĐỘI NGŨ
+  ══════════════════════════════════════ -->
+  <section class="team-section">
+    <div class="container">
+      <div class="team-inner reveal-up">
+        <div class="section-eyebrow mb-3">Đội ngũ PetCore</div>
+        <h2>Đội ngũ đam mê <span>công nghệ & yêu thú cưng</span></h2>
+        <p>Chúng tôi là những kỹ sư, bác sĩ thú y và những người yêu thú cưng đang cùng nhau xây dựng nền tảng chăm sóc pet tốt nhất Việt Nam. Với đội ngũ trẻ trung, đầy năng lượng và tận tâm, PetCore cam kết mang đến trải nghiệm tuyệt vời nhất cho bạn và thú cưng.</p>
+        <div class="team-avatars">
+          <div class="team-avatar" style="background:rgba(184,112,63,.15);">👩‍💻</div>
+          <div class="team-avatar" style="background:rgba(91,107,77,.15);">👨‍⚕️</div>
+          <div class="team-avatar" style="background:rgba(41,128,185,.15);">🧑‍🔬</div>
+          <div class="team-avatar" style="background:rgba(125,60,152,.15);">👩‍🎨</div>
+          <div class="team-avatar" style="background:rgba(231,76,60,.15);">👨‍💼</div>
+          <div class="team-avatar" style="background:rgba(184,112,63,.15);">+50</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       7. VÌ SAO CHỌN PETCORE (STATS)
+  ══════════════════════════════════════ -->
+  <section class="about-stats">
+    <div class="container">
+      <div class="text-center mb-5">
+        <div class="section-eyebrow reveal-up">Vì sao chọn PetCore</div>
+        <h2 class="section-heading reveal-up del-1">Con số <span class="highlight-copper">nói lên tất cả</span></h2>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card reveal-up">
+          <div class="stat-num">500+</div>
+          <div class="stat-lbl">Sản phẩm</div>
+        </div>
+        <div class="stat-card reveal-up del-1">
+          <div class="stat-num">50K+</div>
+          <div class="stat-lbl">Khách hàng</div>
+        </div>
+        <div class="stat-card reveal-up del-2">
+          <div class="stat-num">4.9⭐</div>
+          <div class="stat-lbl">Đánh giá</div>
+        </div>
+        <div class="stat-card reveal-up del-3">
+          <div class="stat-num">24/7</div>
+          <div class="stat-lbl">Hỗ trợ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       8. CTA SECTION
+  ══════════════════════════════════════ -->
+  <section class="about-cta">
+    <div class="container">
+      <div class="cta-box reveal-up">
+        <h2>Bắt đầu hành trình chăm sóc thú cưng ngay hôm nay</h2>
+        <p>Tham gia cộng đồng 50.000+ chủ nuôi thú cưng thông minh tại Việt Nam.</p>
+        <div class="cta-buttons">
+          <a href="shop.html" class="waggy-btn waggy-btn-primary waggy-btn-lg">Khám phá cửa hàng →</a>
+          <a href="register.html" class="waggy-btn waggy-btn-ghost waggy-btn-lg" style="color:var(--paper);border-color:rgba(247,241,230,.3);">Đăng ký miễn phí 🐾</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer id="footer-dark">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <img src="images/logo 2.png" alt="PetCore" class="footer-brand-logo">
+          <p class="footer-brand-desc">Nền tảng chăm sóc thú cưng thông minh — mua sắm, theo dõi sức khỏe và tư vấn AI bác sĩ thú y.</p>
+          <div class="footer-social-row">
+            <a href="#" class="fsoc-btn" aria-label="Facebook"><iconify-icon icon="ri:facebook-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="Instagram"><iconify-icon icon="ri:instagram-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="Twitter"><iconify-icon icon="ri:twitter-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="YouTube"><iconify-icon icon="ri:youtube-fill"></iconify-icon></a>
+          </div>
+        </div>
+        <div class="footer-links-col">
+          <h5 class="footer-col-title">Liên kết nhanh</h5>
+          <ul class="footer-link-list">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="shop.html">Cửa hàng</a></li>
+            <li><a href="about.html">Giới thiệu</a></li>
+            <li><a href="chatbot.html">Tư vấn AI</a></li>
+            <li><a href="dashboard.html">Hồ sơ sức khỏe</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h5 class="footer-col-title">Hỗ trợ</h5>
+          <ul class="footer-link-list">
+            <li><a href="about.html">Câu hỏi thường gặp</a></li>
+            <li><a href="checkout.html">Thanh toán</a></li>
+            <li><a href="account.html">Đổi trả & Hoàn tiền</a></li>
+            <li><a href="shop.html">Hướng dẫn mua hàng</a></li>
+            <li><a href="shop.html">Chính sách giao hàng</a></li>
+          </ul>
+        </div>
+        <div class="footer-nl-col">
+          <h5 class="footer-col-title">Bản tin</h5>
+          <p class="footer-brand-desc">Nhận ưu đãi và sản phẩm mới mỗi tuần.</p>
+          <div class="footer-nl-input">
+            <input type="email" placeholder="Email của bạn" aria-label="Email cho bản tin">
+            <button type="button" aria-label="Đăng ký"><iconify-icon icon="tabler:send"></iconify-icon></button>
+          </div>
+          <div class="footer-trust-badges">
+            <span class="ftb">🔒 An toàn</span>
+            <span class="ftb">🚚 Giao nhanh</span>
+            <span class="ftb">⭐ 4.9 sao</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom-bar">
+        <span>© 2026 PetCore. Tất cả các quyền được bảo lưu.</span>
+      </div>
+    </div>
+  </footer>
+
+  <button id="btt-btn" aria-label="Lên đầu trang" title="Lên đầu trang">
+    <iconify-icon icon="tabler:arrow-up"></iconify-icon>
+  </button>
+
+  <script src="js/jquery-1.11.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossorigin="anonymous"></script>
+  <script src="js/plugins.js"></script>
+  <script src="js/script.js"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/notifications.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+      if (window.PetCoreAuth) PetCoreAuth.renderHeaderAuthState();
+      const pt = document.getElementById('page-transition');
+      window.addEventListener('DOMContentLoaded', () => {
+        requestAnimationFrame(() => requestAnimationFrame(() => pt.classList.add('done')));
+      });
+      document.querySelectorAll('a[href]').forEach(link => {
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript') || link.hasAttribute('data-bs-toggle')) return;
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          pt.classList.remove('done');
+          setTimeout(() => { window.location.href = href; }, 480);
+        });
+      });
+      const hdr = document.getElementById('main-header');
+      window.addEventListener('scroll', () => hdr.classList.toggle('hdr-scrolled', window.scrollY > 70), { passive: true });
+      const btt = document.getElementById('btt-btn');
+      window.addEventListener('scroll', () => btt.classList.toggle('btt-show', window.scrollY > 500), { passive: true });
+      btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      const revEls = document.querySelectorAll('.reveal-up, .reveal-right');
+      if ('IntersectionObserver' in window) {
+        const revObs = new IntersectionObserver((entries) => {
+          entries.forEach(e => {
+            if (e.isIntersecting) {
+              const el = e.target;
+              const delay = el.style.getPropertyValue('--del') || '0s';
+              el.style.transitionDelay = delay;
+              el.classList.add('rev-in');
+              revObs.unobserve(el);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -48px 0px' });
+        revEls.forEach(el => revObs.observe(el));
+      } else {
+        revEls.forEach(el => el.classList.add('rev-in'));
+      }
+    })();
+  </script>
+</body>
+
+</html>

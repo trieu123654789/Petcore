@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <title>Đơn hàng của tôi — PetCore</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Xem và quản lý đơn hàng của bạn tại PetCore — cửa hàng thú cưng cao cấp.">
+  <meta name="keywords" content="đơn hàng, petcore, cửa hàng thú cưng">
+  <meta name="author" content="PetCore">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+  <link rel="stylesheet" type="text/css" href="css/vendor.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    #page-transition {
+      position: fixed;
+      inset: 0;
+      background: var(--paper);
+      z-index: 99999;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity .5s var(--ease);
+    }
+    #page-transition.done { opacity: 0; }
+
+    .orders-hero {
+      background: linear-gradient(135deg, var(--paper) 0%, var(--paper-deep) 60%, var(--copper-soft) 100%);
+      padding: clamp(3rem, 6vw, 5rem) 0 clamp(2.5rem, 5vw, 4rem);
+      position: relative;
+      overflow: hidden;
+    }
+    .orders-hero::before {
+      content: '';
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--copper-soft) 0%, transparent 70%);
+      top: -200px;
+      right: -100px;
+      opacity: .45;
+      pointer-events: none;
+    }
+    .orders-hero-inner {
+      position: relative;
+      z-index: 1;
+    }
+    .orders-hero-title {
+      font-family: var(--display-font);
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-bottom: .5rem;
+    }
+    .orders-hero-sub {
+      color: var(--stone);
+      font-size: 1.05rem;
+      margin-bottom: 1.5rem;
+    }
+    .orders-hero-breadcrumb .breadcrumb {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+    }
+    .orders-hero-breadcrumb .breadcrumb-item a {
+      color: var(--copper);
+      font-size: .85rem;
+      text-decoration: none;
+    }
+    .orders-hero-breadcrumb .breadcrumb-item.active {
+      color: var(--stone);
+      font-size: .85rem;
+    }
+    .orders-hero-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+      color: var(--stone);
+    }
+
+    .orders-content {
+      padding: 3rem 0 5rem;
+      min-height: 60vh;
+    }
+
+    .order-card {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+      transition: box-shadow .25s var(--ease), transform .25s var(--ease);
+    }
+    .order-card:hover {
+      box-shadow: var(--shadow-soft);
+      transform: translateY(-2px);
+    }
+    .order-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--paper-deep);
+      border-bottom: 1px solid var(--line);
+    }
+    .order-id-group {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .order-id-label {
+      font-size: .75rem;
+      color: var(--stone);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-weight: 600;
+    }
+    .order-id-value {
+      font-family: var(--display-font);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .order-date {
+      font-size: .85rem;
+      color: var(--stone);
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    .order-status {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .3rem .85rem;
+      border-radius: var(--radius-pill);
+      font-size: .78rem;
+      font-weight: 600;
+    }
+    .order-status-pending {
+      background: rgba(184, 112, 63, .12);
+      color: var(--copper);
+    }
+    .order-status-confirmed {
+      background: rgba(52, 152, 219, .12);
+      color: #2980b9;
+    }
+    .order-status-shipped {
+      background: rgba(155, 89, 182, .12);
+      color: #8e44ad;
+    }
+    .order-status-delivered {
+      background: rgba(91, 107, 77, .12);
+      color: var(--sage);
+    }
+    .order-status-cancelled {
+      background: rgba(231, 76, 60, .12);
+      color: #c0392b;
+    }
+    .order-status-pending::before,
+    .order-status-confirmed::before,
+    .order-status-shipped::before,
+    .order-status-delivered::before,
+    .order-status-cancelled::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .order-card-body {
+      padding: 1.25rem 1.5rem;
+    }
+    .order-items-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1rem;
+    }
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .65rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .order-item:last-child {
+      border-bottom: none;
+    }
+    .order-item-info {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      flex: 1;
+      min-width: 0;
+    }
+    .order-item-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--paper-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .order-item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .order-item-thumb iconify-icon {
+      font-size: 1.4rem;
+      color: var(--copper-soft);
+    }
+    .order-item-name {
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .order-item-qty {
+      font-size: .78rem;
+      color: var(--stone);
+      margin-top: 2px;
+    }
+    .order-item-price {
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      margin-left: 1rem;
+    }
+
+    .order-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem;
+      padding: 1rem 1.5rem;
+      background: var(--paper-deep);
+      border-top: 1px solid var(--line);
+    }
+    .order-address {
+      display: flex;
+      align-items: flex-start;
+      gap: .5rem;
+      font-size: .82rem;
+      color: var(--stone);
+      max-width: 60%;
+    }
+    .order-address iconify-icon {
+      font-size: 1rem;
+      color: var(--copper-soft);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .order-total-group {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .order-total-label {
+      font-size: .82rem;
+      color: var(--stone);
+      font-weight: 500;
+    }
+    .order-total-value {
+      font-family: var(--display-font);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--copper);
+    }
+
+    .orders-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5rem 1rem;
+    }
+    .orders-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--line);
+      border-top-color: var(--copper);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin-bottom: 1.5rem;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .orders-loading-text {
+      font-size: .95rem;
+      color: var(--stone);
+    }
+
+    .orders-empty {
+      text-align: center;
+      padding: 5rem 1.5rem;
+    }
+    .orders-empty-icon {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--copper-soft) 0%, var(--paper-deep) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 2.8rem;
+    }
+    .orders-empty-title {
+      font-family: var(--display-font);
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: .5rem;
+    }
+    .orders-empty-desc {
+      font-size: .95rem;
+      color: var(--stone);
+      margin-bottom: 2rem;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 575px) {
+      .order-card-header {
+        padding: 1rem;
+      }
+      .order-card-body {
+        padding: 1rem;
+      }
+      .order-card-footer {
+        padding: .85rem 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .order-address {
+        max-width: 100%;
+      }
+      .order-item {
+        flex-wrap: wrap;
+        gap: .5rem;
+      }
+      .order-item-price {
+        margin-left: 0;
+      }
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: var(--paper);
+      border: 1px solid var(--sage);
+      border-left: 4px solid var(--sage);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.5rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,.12);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      max-width: 500px;
+      width: 90%;
+      transition: transform .4s var(--ease);
+      font-size: .9rem;
+      color: var(--ink);
+    }
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-banner .toast-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .toast-banner .toast-close {
+      margin-left: auto;
+      cursor: pointer;
+      opacity: .5;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .toast-banner .toast-close:hover { opacity: 1; }
+
+    .order-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+    }
+    .order-filter-btn {
+      padding: .45rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-pill);
+      background: var(--paper);
+      color: var(--stone);
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .2s var(--ease);
+      white-space: nowrap;
+    }
+    .order-filter-btn:hover {
+      border-color: var(--copper);
+      color: var(--copper);
+    }
+    .order-filter-btn.active {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="page-transition"></div>
+
+  <div class="toast-banner" id="toastBanner">
+    <span class="toast-icon">✅</span>
+    <span id="toastMsg"></span>
+    <span class="toast-close" onclick="document.getElementById('toastBanner').classList.remove('show')">✕</span>
+  </div>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <defs>
+      <symbol id="arrow-right" viewBox="0 0 24 24">
+        <path fill="currentColor"
+          d="M17.92 11.62a1 1 0 0 0-.21-.33l-5-5a1 1 0 0 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1 1 0 0 0 0 1.42a1 1 0 0 0 1.42 0l5-5a1 1 0 0 0 .21-.33a1 1 0 0 0 0-.76Z" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="preloader-wrapper">
+    <div class="preloader"></div>
+  </div>
+
+  <div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="offcanvasCart">
+    <div class="offcanvas-header px-3 pt-3 pb-2 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <h6 class="fw-bold mb-0">Giỏ hàng</h6>
+        <span class="cart-count-badge" style="display:none;">0</span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-3 d-flex flex-column">
+      <div class="cart-items-list flex-grow-1" id="cart-items-list">
+        <div class="text-center py-5 text-muted"><iconify-icon icon="mdi:cart-outline" style="font-size:2.5rem;opacity:.3;"></iconify-icon><p class="mt-2 small mb-0">Giỏ hàng trống</p></div>
+      </div>
+      <div class="cart-total-row" id="cart-total-row" style="display:none;">
+        <span class="fw-semibold">Tạm tính</span>
+        <span class="cart-total-price fw-bold" id="cart-total-price">0đ</span>
+      </div>
+      <a href="checkout.html" class="waggy-btn waggy-btn-primary w-100 mt-3" id="checkout-btn" style="display:none;">Thanh toán</a>
+      <a href="#" class="waggy-btn waggy-btn-ghost w-100 mt-2" data-bs-dismiss="offcanvas">Tiếp tục mua sắm</a>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="offcanvasSearch">
+    <div class="offcanvas-header px-4 pt-4 border-bottom">
+      <h5 class="fw-bold mb-0">Tìm kiếm</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-4">
+      <div class="offcanvas-search-bar mt-3">
+        <iconify-icon icon="tabler:search" class="offcanvas-search-icon"></iconify-icon>
+        <input type="text" placeholder="Tìm kiếm sản phẩm, thương hiệu..." autofocus />
+      </div>
+      <p class="text-muted small mt-4 mb-2">Tìm kiếm phổ biến</p>
+      <div class="search-chips d-flex flex-wrap gap-2">
+        <a href="#" class="search-chip">Thức ăn chó</a>
+        <a href="#" class="search-chip">Đồ chơi mèo</a>
+        <a href="#" class="search-chip">Quần áo thú cưng</a>
+        <a href="#" class="search-chip">Lồng chim</a>
+        <a href="#" class="search-chip">Dây dắt</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar">
+    <div class="offcanvas-header px-4">
+      <img src="images/logo 2.png" alt="PetCore" style="height:40px;">
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-4">
+      <ul class="mobile-nav-list list-unstyled">
+        <li><a href="index.html" class="mobile-nav-link">Trang chủ</a></li>
+        <li><a href="shop.html" class="mobile-nav-link">Cửa hàng</a></li>
+        <li><a href="chatbot.html" class="mobile-nav-link">Tư vấn AI</a></li>
+        <li><a href="dashboard.html" class="mobile-nav-link active">Hồ sơ sức khỏe</a></li>
+        <li><a href="about.html" class="mobile-nav-link">Giới thiệu</a></li>
+      </ul>
+      <hr>
+      <div class="d-flex gap-3 mt-3">
+        <a href="login.html" class="icon-action-btn" data-auth-account><iconify-icon icon="healthicons:person" class="fs-5"></iconify-icon></a>
+        <a href="wishlist.html" class="icon-action-btn" data-auth-wishlist><iconify-icon icon="mdi:heart-outline" class="fs-5"></iconify-icon></a>
+        <a href="#" class="icon-action-btn" data-auth-cart data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart">
+          <iconify-icon icon="mdi:cart-outline" class="fs-5"></iconify-icon>
+          <span class="cart-badge-xs">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="announcement-bar" role="banner" aria-label="Khuyến mãi">
+    <div class="announcement-track">
+      <div class="announcement-content">
+        <span>🐾 Miễn phí vận chuyển cho đơn từ 500K</span>
+        <span class="ann-dot">·</span>
+        <span>Giảm 20% với mã <strong>PETCORE20</strong></span>
+        <span class="ann-dot">·</span>
+        <span>Sản phẩm mới mỗi tuần 🐕</span>
+        <span class="ann-dot">·</span>
+        <span>🐾 Miễn phí vận chuyển cho đơn từ 500K</span>
+        <span class="ann-dot">·</span>
+        <span>Giảm 20% với mã <strong>PETCORE20</strong></span>
+        <span class="ann-dot">·</span>
+        <span>Sản phẩm mới mỗi tuần 🐕</span>
+        <span class="ann-dot">·</span>
+      </div>
+    </div>
+  </div>
+
+  <header id="main-header">
+    <div class="container-xl">
+      <div class="header-inner">
+        <a href="index.html" class="header-logo">
+          <img src="images/logo 2.png" alt="PetCore Logo" style="max-height:46px;">
+        </a>
+
+        <div class="header-search-pill d-none d-lg-flex">
+          <iconify-icon icon="tabler:search" class="search-pill-icon"></iconify-icon>
+          <input type="text" placeholder="Tìm kiếm 10,000+ sản phẩm cho thú cưng..." id="header-search-input">
+        </div>
+
+        <nav class="header-nav d-none d-lg-flex align-items-center gap-1">
+          <a href="index.html" class="header-nav-link">Trang chủ</a>
+          <a href="shop.html" class="header-nav-link">Cửa hàng</a>
+          <a href="chatbot.html" class="header-nav-link">Tư vấn AI</a>
+          <a href="dashboard.html" class="header-nav-link active">Hồ sơ sức khỏe</a>
+          <a href="about.html" class="header-nav-link">Giới thiệu</a>
+        </nav>
+
+        <div class="header-icons d-flex align-items-center gap-2">
+          <a href="login.html" class="icon-action-btn d-none d-lg-flex" title="Tài khoản" data-auth-account>
+            <iconify-icon icon="healthicons:person" class="fs-5"></iconify-icon>
+          </a>
+          <a href="wishlist.html" class="icon-action-btn d-none d-lg-flex" title="Yêu thích" data-auth-wishlist>
+            <iconify-icon icon="mdi:heart-outline" class="fs-5"></iconify-icon>
+          </a>
+          <a href="#" class="icon-action-btn d-none d-lg-flex" title="Thông báo" id="notif-bell" onclick="PetCoreNotif.toggle();return false;" style="position:relative;">
+            <iconify-icon icon="mdi:bell-outline" class="fs-5"></iconify-icon>
+            <span id="notif-badge" style="display:none;background:var(--copper);position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;font-size:11px;line-height:18px;text-align:center;color:#fff;border-radius:50%;padding:0 4px;font-weight:600;pointer-events:none;">0</span>
+          </a>
+          <a href="#" class="icon-action-btn cart-trigger" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart"
+            title="Giỏ hàng" data-auth-cart>
+            <iconify-icon icon="mdi:cart-outline" class="fs-5"></iconify-icon>
+            <span class="cart-badge-float">0</span>
+          </a>
+          <button class="icon-action-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
+            id="mobile-menu-btn">
+            <iconify-icon icon="tabler:menu-2" class="fs-5"></iconify-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="orders-hero">
+    <div class="container">
+      <div class="orders-hero-inner">
+        <nav class="orders-hero-breadcrumb mb-3" aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="index.html">Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Đơn hàng của tôi</li>
+          </ol>
+        </nav>
+        <h1 class="orders-hero-title">Đơn hàng của tôi</h1>
+        <p class="orders-hero-sub">Quản lý và theo dõi tất cả đơn hàng của bạn tại đây.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="orders-content">
+    <div class="container">
+      <div id="ordersAuthGate" style="display:none;"></div>
+      <div id="ordersLoading" class="orders-loading">
+        <div class="orders-spinner"></div>
+        <p class="orders-loading-text">Đang tải đơn hàng...</p>
+      </div>
+      <div class="order-filter-bar" id="orderFilterBar" style="display:none;">
+        <button class="order-filter-btn active" data-status="ALL" onclick="filterOrders('ALL',this)">Tất cả</button>
+        <button class="order-filter-btn" data-status="PENDING" onclick="filterOrders('PENDING',this)">Chờ xác nhận</button>
+        <button class="order-filter-btn" data-status="CONFIRMED" onclick="filterOrders('CONFIRMED',this)">Đã xác nhận</button>
+        <button class="order-filter-btn" data-status="SHIPPING" onclick="filterOrders('SHIPPING',this)">Đang giao</button>
+        <button class="order-filter-btn" data-status="COMPLETED" onclick="filterOrders('COMPLETED',this)">Đã giao</button>
+        <button class="order-filter-btn" data-status="CANCELLED" onclick="filterOrders('CANCELLED',this)">Đã hủy</button>
+      </div>
+      <div id="ordersEmpty" class="orders-empty" style="display:none;">
+        <div class="orders-empty-icon">📦</div>
+        <h3 class="orders-empty-title">Chưa có đơn hàng nào</h3>
+        <p class="orders-empty-desc">Bạn chưa đặt đơn hàng nào. Hãy bắt đầu mua sắm để nhận được những sản phẩm tốt nhất cho thú cưng!</p>
+        <a href="shop.html" class="waggy-btn waggy-btn-primary">
+          <iconify-icon icon="mdi:shopping-outline" style="margin-right:.4rem;vertical-align:middle;"></iconify-icon>Mua sắm ngay
+        </a>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </section>
+
+  <footer id="footer-dark">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <img src="images/logo 2.png" alt="PetCore" class="footer-brand-logo">
+          <p class="footer-brand-desc">Điểm đến cao cấp cho mọi nhu cầu của thú cưng yêu quý — dinh dưỡng, thời trang &amp; niềm vui, được giao tận tình.</p>
+          <div class="footer-social-row">
+            <a href="#" class="fsoc-btn" aria-label="Facebook"><iconify-icon icon="ri:facebook-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="Instagram"><iconify-icon icon="ri:instagram-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="Twitter"><iconify-icon icon="ri:twitter-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="YouTube"><iconify-icon icon="ri:youtube-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="Pinterest"><iconify-icon icon="ri:pinterest-fill"></iconify-icon></a>
+          </div>
+        </div>
+
+        <div class="footer-links-col">
+          <h5 class="footer-col-title">Liên kết</h5>
+          <ul class="footer-link-list">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="shop.html">Cửa hàng</a></li>
+            <li><a href="about.html">Giới thiệu</a></li>
+            <li><a href="chatbot.html">Tư vấn AI</a></li>
+            <li><a href="dashboard.html">Hồ sơ sức khỏe</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h5 class="footer-col-title">Hỗ trợ</h5>
+          <ul class="footer-link-list">
+            <li><a href="about.html">Câu hỏi thường gặp</a></li>
+            <li><a href="checkout.html">Thanh toán</a></li>
+            <li><a href="account.html">Đổi trả &amp; Hoàn tiền</a></li>
+            <li><a href="shop.html">Hướng dẫn mua hàng</a></li>
+            <li><a href="shop.html">Thông tin giao hàng</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-nl-col">
+          <h5 class="footer-col-title">Bản tin của chúng tôi</h5>
+          <p class="footer-nl-desc">Đăng ký để nhận ưu đãi độc quyền và cập nhật mới nhất.</p>
+          <div class="footer-nl-form">
+            <input type="email" placeholder="Email của bạn..." class="footer-nl-input">
+            <button class="waggy-btn waggy-btn-primary footer-nl-btn">Đăng ký</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <p class="footer-copy">&copy; 2026 PetCore. All rights reserved.</p>
+        <div class="footer-bottom-links">
+          <a href="#">Chính sách bảo mật</a>
+          <a href="#">Điều khoản sử dụng</a>
+          <a href="#">Chính sách Cookie</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <button id="btt-btn" aria-label="Back to top" title="Back to top">
+    <iconify-icon icon="tabler:arrow-up"></iconify-icon>
+  </button>
+
+  <script src="js/jquery-1.11.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+    crossorigin="anonymous"></script>
+  <script src="js/plugins.js"></script>
+  <script src="js/script.js"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/notifications.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      if (window.PetCoreAuth) {
+        PetCoreAuth.renderHeaderAuthState();
+      }
+
+      const pt = document.getElementById('page-transition');
+      window.addEventListener('DOMContentLoaded', function () {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            pt.classList.add('done');
+          });
+        });
+      });
+      document.querySelectorAll('a[href]').forEach(function (link) {
+        var href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript') || link.hasAttribute('data-bs-toggle')) return;
+        link.addEventListener('click', function (e) {
+          e.preventDefault();
+          pt.classList.remove('done');
+          setTimeout(function () { window.location.href = href; }, 480);
+        });
+      });
+
+      var hdr = document.getElementById('main-header');
+      window.addEventListener('scroll', function () {
+        hdr.classList.toggle('hdr-scrolled', window.scrollY > 70);
+      }, { passive: true });
+
+      var btt = document.getElementById('btt-btn');
+      window.addEventListener('scroll', function () {
+        btt.classList.toggle('btt-show', window.scrollY > 500);
+      }, { passive: true });
+      btt.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      var STATUS_MAP = {
+        'PENDING': { label: 'Chờ xác nhận', class: 'order-status-pending' },
+        'CONFIRMED': { label: 'Đã xác nhận', class: 'order-status-confirmed' },
+        'PROCESSING': { label: 'Đang xử lý', class: 'order-status-confirmed' },
+        'SHIPPING': { label: 'Đang giao', class: 'order-status-shipped' },
+        'SHIPPED': { label: 'Đang giao', class: 'order-status-shipped' },
+        'COMPLETED': { label: 'Đã giao', class: 'order-status-delivered' },
+        'DELIVERED': { label: 'Đã giao', class: 'order-status-delivered' },
+        'CANCELLED': { label: 'Đã hủy', class: 'order-status-cancelled' },
+        'RETURNED': { label: 'Đã trả lại', class: 'order-status-cancelled' }
+      };
+
+      function formatPrice(p) {
+        return Number(p).toLocaleString('vi-VN') + '\u0111';
+      }
+
+      function formatDate(dateStr) {
+        var d = new Date(dateStr);
+        var day = ('0' + d.getDate()).slice(-2);
+        var month = ('0' + (d.getMonth() + 1)).slice(-2);
+        var year = d.getFullYear();
+        return day + '/' + month + '/' + year;
+      }
+
+      function renderOrder(order) {
+        var status = STATUS_MAP[order.status] || { label: order.status, class: '' };
+        var imgIdx = ((order.orderId % 16) + 1);
+        var itemsHtml = '';
+        if (order.orderItems && order.orderItems.length) {
+          order.orderItems.forEach(function (item) {
+            itemsHtml += '<li class="order-item">' +
+              '<div class="order-item-info">' +
+                '<div class="order-item-thumb"><img src="' + ((item.product && item.product.imageUrl) || 'images/item' + imgIdx + '.jpg') + '" alt=""></div>' +
+                '<div>' +
+                  '<div class="order-item-name">' + ((item.product && item.product.name) || item.productName || 'Sản phẩm') + '</div>' +
+                  '<div class="order-item-qty">x' + item.quantity + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="order-item-price">' + formatPrice((item.unitPrice || item.price || 0) * item.quantity) + '</div>' +
+            '</li>';
+          });
+        }
+        var paymentBadge = '';
+        if (order.paymentMethod === 'BANK_TRANSFER') {
+          if (order.paymentStatus === 'PAID') {
+            paymentBadge = '<span style="display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .6rem;border-radius:var(--radius-pill);font-size:.72rem;font-weight:600;background:rgba(91,107,77,.1);color:var(--sage);">Đã thanh toán</span>';
+          } else if (order.paymentStatus === 'UNPAID') {
+            paymentBadge = '<span style="display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .6rem;border-radius:var(--radius-pill);font-size:.72rem;font-weight:600;background:rgba(231,76,60,.1);color:#c0392b;">Chưa thanh toán</span>';
+          } else if (order.paymentStatus === 'EXPIRED') {
+            paymentBadge = '<span style="display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .6rem;border-radius:var(--radius-pill);font-size:.72rem;font-weight:600;background:rgba(231,76,60,.1);color:#c0392b;">Đã hết hạn</span>';
+          }
+        }
+        return '<div class="order-card">' +
+          '<div class="order-card-header">' +
+            '<div class="d-flex align-items-center gap-3 flex-wrap">' +
+              '<div class="order-id-group">' +
+                '<span class="order-id-label">Đơn hàng</span>' +
+                '<span class="order-id-value">#' + order.orderId + '</span>' +
+              '</div>' +
+              '<div class="order-date">' +
+                '<iconify-icon icon="tabler:calendar" style="font-size:.9rem;"></iconify-icon> ' +
+                formatDate(order.createdAt || order.orderDate) +
+              '</div>' +
+            '</div>' +
+            '<div class="d-flex align-items-center gap-2">' +
+              paymentBadge +
+              '<span class="order-status ' + status.class + '">' + status.label + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="order-card-body">' +
+            '<ul class="order-items-list">' + itemsHtml + '</ul>' +
+          '</div>' +
+          '<div class="order-card-footer">' +
+            (order.shippingAddress
+              ? '<div class="order-address">' +
+                  '<iconify-icon icon="tabler:map-pin"></iconify-icon>' +
+                  '<span>' + order.shippingAddress + '</span>' +
+                '</div>'
+              : '<div></div>') +
+            '<div class="order-total-group">' +
+              '<span class="order-total-label">Tổng cộng:</span>' +
+              '<span class="order-total-value">' + formatPrice(order.totalAmount || order.totalPrice) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      var allOrders = [];
+      var currentFilter = 'ALL';
+
+      function showOrders(orders) {
+        var listEl = document.getElementById('ordersList');
+        if (!orders || orders.length === 0) {
+          document.getElementById('ordersEmpty').style.display = 'block';
+          document.getElementById('ordersList').innerHTML = '';
+          return;
+        }
+        document.getElementById('ordersEmpty').style.display = 'none';
+        var order = {'PENDING':0,'CONFIRMED':1,'SHIPPING':2,'COMPLETED':3,'RETURNED':4,'CANCELLED':5};
+        orders.sort(function(a,b){
+          var oa=order[a.status]!==undefined?order[a.status]:3;
+          var ob=order[b.status]!==undefined?order[b.status]:3;
+          if(oa!==ob) return oa-ob;
+          return new Date(b.createdAt)-new Date(a.createdAt);
+        });
+        listEl.innerHTML = orders.map(renderOrder).join('');
+      }
+
+      window.filterOrders = function(status, btn) {
+        currentFilter = status;
+        document.querySelectorAll('.order-filter-btn').forEach(function(b){b.classList.remove('active');});
+        btn.classList.add('active');
+        if (status === 'ALL') {
+          showOrders(allOrders);
+        } else {
+          showOrders(allOrders.filter(function(o){return o.status === status;}));
+        }
+      }
+
+      function loadOrders() {
+        if (!window.PetCoreAuth || !PetCoreAuth.isLoggedIn()) {
+          document.getElementById('ordersLoading').style.display = 'none';
+          document.getElementById('orderFilterBar').style.display = 'none';
+          var gateEl = document.getElementById('ordersAuthGate');
+          gateEl.style.display = 'block';
+          PetCoreAuth.showLoginGate(gateEl, {
+            icon: '📦',
+            title: 'Đăng nhập để xem đơn hàng',
+            description: 'Vui lòng đăng nhập để theo dõi và quản lý đơn hàng của bạn.',
+            benefits: [
+              { icon: '📋', title: 'Theo dõi đơn hàng', desc: 'Xem trạng thái đơn hàng real-time' },
+              { icon: '🔄', title: 'Quản lý đổi trả', desc: 'Yêu cầu đổi trả dễ dàng' },
+              { icon: '⭐', title: 'Ưu đãi thành viên', desc: 'Nhận thêm ưu đãi độc quyền' }
+            ]
+          });
+          return;
+        }
+
+        PetCoreAuth.apiFetch('/orders')
+          .then(function (res) {
+            document.getElementById('ordersLoading').style.display = 'none';
+            if (res && res.success && res.data) {
+              allOrders = res.data;
+              document.getElementById('orderFilterBar').style.display = 'flex';
+              showOrders(allOrders);
+            } else {
+              showOrders([]);
+            }
+          })
+          .catch(function () {
+            document.getElementById('ordersLoading').style.display = 'none';
+            document.getElementById('orderFilterBar').style.display = 'none';
+            showOrders([]);
+          });
+      }
+
+      loadOrders();
+
+      var params = new URLSearchParams(window.location.search);
+      var confirmedId = params.get('orderConfirmed');
+      if (confirmedId) {
+        var toast = document.getElementById('toastBanner');
+        var toastMsg = document.getElementById('toastMsg');
+        toastMsg.textContent = 'Đơn hàng #' + confirmedId + ' đã ghi nhận — đang xử lý giao dịch, chờ admin xác nhận.';
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 8000);
+        history.replaceState(null, '', 'orders.html');
+      }
+    })();
+  </script>
+
+</body>
+
+</html>

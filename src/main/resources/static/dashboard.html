@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <title>Hồ Sơ Sức Khỏe — Hệ Thống Chăm Sóc Thú Cưng Thông Minh</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý hồ sơ sức khỏe thú cưng, lịch tiêm phòng, theo dõi cân nặng và thống kê dinh dưỡng trực quan.">
+  <meta name="keywords" content="hồ sơ thú cưng, lịch tiêm phòng chó mèo, theo dõi cân nặng thú cưng, dinh dưỡng chó mèo">
+  <meta name="author" content="PetCore">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+  <link rel="stylesheet" type="text/css" href="css/vendor.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ── PAGE TRANSITION ── */
+    #page-transition {
+      position: fixed;
+      inset: 0;
+      background: var(--paper);
+      z-index: 99999;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity .5s var(--ease);
+    }
+    #page-transition.done { opacity: 0; }
+
+    /* ── DASHBOARD LAYOUT ── */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 2rem;
+      padding: 2rem 0 4rem;
+      align-items: start;
+    }
+    @media (max-width: 991px) {
+      .dash-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── LEFT PANEL: PET LIST & PROFILE SUMMARY ── */
+    .dash-pet-sidebar {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: sticky;
+      top: calc(var(--header-height) + 1.5rem);
+    }
+    .pet-sel-card {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .85rem 1rem;
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      margin-bottom: .75rem;
+      transition: all .2s var(--ease);
+    }
+    .pet-sel-card:hover, .pet-sel-card.active {
+      border-color: var(--copper);
+      background: var(--paper-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(184,112,63,.08);
+    }
+    .pet-sel-card.active {
+      background: rgba(184,112,63,.06);
+    }
+    .pet-avatar {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: var(--copper-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .pet-sel-info h6 { font-size: .92rem; font-weight: 700; margin: 0 0 2px; color: var(--ink); }
+    .pet-sel-info p { font-size: .75rem; color: var(--stone); margin: 0; }
+
+    .btn-add-pet {
+      width: 100%;
+      padding: .65rem;
+      border: 2px dashed var(--line);
+      border-radius: var(--radius-md);
+      background: transparent;
+      font-family: var(--body-font);
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--stone);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      gap: .5rem;
+      transition: all .2s;
+      margin-top: 1rem;
+    }
+    .btn-add-pet:hover {
+      border-color: var(--copper);
+      color: var(--copper);
+      background: var(--paper);
+    }
+
+    /* ── DASHBOARD MAIN CARDS ── */
+    .dash-main-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .dash-section-card {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-soft);
+    }
+    .dash-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .dash-card-title {
+      font-family: var(--display-font);
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .dash-card-title iconify-icon { color: var(--copper); }
+
+    /* Weight Tracker Graph (CSS SVG mock chart) */
+    .weight-chart-container {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .weight-chart-svg {
+      width: 100%;
+      height: 220px;
+      overflow: hidden;
+      display: block;
+    }
+    .chart-grid-line { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4; }
+    .chart-line { stroke: var(--copper); stroke-width: 3; fill: none; stroke-linecap: round; }
+    .chart-area { fill: url(#chart-gradient); opacity: .15; }
+    .chart-point { fill: #fff; stroke: var(--copper); stroke-width: 3; r: 6; cursor: pointer; transition: r .2s; }
+    .chart-point:hover { r: 8; }
+    .chart-lbl { font-size: 10px; font-family: var(--body-font); fill: var(--stone); text-anchor: middle; }
+
+    /* Nutrition stat grids */
+    .nutri-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    @media (max-width: 576px) {
+      .nutri-stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .nutri-stat-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+    }
+    .nutri-stat-num {
+      font-family: var(--display-font);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .nutri-stat-num.active-kcal { color: var(--copper); }
+    .nutri-stat-lbl {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--stone);
+    }
+
+    /* Vaccination & Deworming table */
+    .schedule-table-wrap {
+      overflow-x: auto;
+    }
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+    .schedule-table th {
+      text-align: left;
+      padding: .75rem 1rem;
+      border-bottom: 2px solid var(--line);
+      font-weight: 600;
+      color: var(--stone);
+      text-transform: uppercase;
+      font-size: .75rem;
+      letter-spacing: .06em;
+    }
+    .schedule-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      padding: .25rem .65rem;
+      border-radius: var(--radius-pill);
+      font-size: .75rem;
+      font-weight: 600;
+    }
+    .status-badge.completed { background: rgba(46,204,113,.12); color: #2ecc71; }
+    .status-badge.pending { background: rgba(241,196,15,.12); color: #f1c40f; }
+    .status-badge.overdue { background: rgba(231,76,60,.12); color: #e74c3c; }
+
+    .btn-action-done {
+      padding: .35rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--paper);
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+      transition: all .15s;
+    }
+    .btn-action-done:hover {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fff;
+    }
+
+    /* Add pet modal */
+    .add-pet-modal-wrap {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(33,27,21,.45);
+      z-index: 99999;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .add-pet-modal-wrap.open { display: flex; }
+    .add-pet-modal {
+      background: var(--paper-soft);
+      border: none;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 500px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lift);
+      animation: modalSlideUp .3s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes modalSlideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+    .modal-hdr { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+    .modal-hdr h5 { font-family: var(--display-font); font-size: 1.25rem; font-weight: 500; margin: 0; }
+    .btn-close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--stone); }
+    .modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .modal-footer { padding: 1.1rem 1.5rem; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: .75rem; background: var(--paper); }
+  </style>
+</head>
+
+<body>
+
+  <!-- PAGE TRANSITION -->
+  <div id="page-transition"></div>
+
+  <!-- OFFCANVAS: CART -->
+  <div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="offcanvasCart">
+    <div class="offcanvas-header px-3 pt-3 pb-2 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <h6 class="fw-bold mb-0">Giỏ hàng</h6>
+        <span class="cart-count-badge" style="display:none;">0</span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-3 d-flex flex-column">
+      <div class="cart-items-list flex-grow-1" id="cart-items-list">
+        <div class="text-center py-5 text-muted"><iconify-icon icon="mdi:cart-outline" style="font-size:2.5rem;opacity:.3;"></iconify-icon><p class="mt-2 small mb-0">Giỏ hàng trống</p></div>
+      </div>
+      <div class="cart-total-row" id="cart-total-row" style="display:none;">
+        <span class="fw-semibold">Tạm tính</span>
+        <span class="cart-total-price fw-bold" id="cart-total-price">0đ</span>
+      </div>
+      <a href="checkout.html" class="waggy-btn waggy-btn-primary w-100 mt-3" id="checkout-btn" style="display:none;">Thanh toán</a>
+      <a href="#" class="waggy-btn waggy-btn-ghost w-100 mt-2" data-bs-dismiss="offcanvas">Tiếp tục mua sắm</a>
+    </div>
+  </div>
+
+  <!-- OFFCANVAS: MOBILE NAV -->
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar">
+    <div class="offcanvas-header px-4">
+      <img src="images/logo 2.png" alt="PetCore" style="height:40px;">
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-4">
+      <ul class="mobile-nav-list list-unstyled">
+        <li><a href="index.html" class="mobile-nav-link">Trang chủ</a></li>
+        <li><a href="shop.html" class="mobile-nav-link">Cửa hàng</a></li>
+        <li><a href="chatbot.html" class="mobile-nav-link">Tư vấn AI</a></li>
+        <li><a href="dashboard.html" class="mobile-nav-link active">Hồ sơ sức khỏe</a></li>
+        <li><a href="about.html" class="mobile-nav-link">Giới thiệu</a></li>
+      </ul>
+      <hr>
+      <div class="d-flex gap-3 mt-3">
+        <a href="login.html" class="icon-action-btn" data-auth-account><iconify-icon icon="healthicons:person" class="fs-5"></iconify-icon></a>
+        <a href="wishlist.html" class="icon-action-btn" data-auth-wishlist><iconify-icon icon="mdi:heart-outline" class="fs-5"></iconify-icon></a>
+        <a href="#" class="icon-action-btn" data-auth-cart data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart">
+          <iconify-icon icon="mdi:cart-outline" class="fs-5"></iconify-icon>
+          <span class="cart-badge-xs">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════ -->
+  <header id="main-header">
+    <div class="container-xl">
+      <div class="header-inner">
+        <!-- Logo -->
+        <a href="index.html" class="header-logo">
+          <img src="images/logo 2.png" alt="PetCore Logo" style="max-height:46px;">
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="header-nav d-none d-lg-flex align-items-center gap-1">
+          <a href="index.html" class="header-nav-link">Trang chủ</a>
+          <a href="shop.html" class="header-nav-link">Cửa hàng</a>
+          <a href="chatbot.html" class="header-nav-link">Tư vấn AI</a>
+          <a href="dashboard.html" class="header-nav-link active">Hồ sơ sức khỏe</a>
+          <a href="about.html" class="header-nav-link">Giới thiệu</a>
+        </nav>
+
+        <!-- Icon Actions -->
+        <div class="header-icons d-flex align-items-center gap-2">
+          <a href="login.html" class="icon-action-btn d-none d-lg-flex" title="Tài khoản" data-auth-account>
+            <iconify-icon icon="healthicons:person" class="fs-5"></iconify-icon>
+          </a>
+          <a href="wishlist.html" class="icon-action-btn d-none d-lg-flex" title="Yêu thích" data-auth-wishlist>
+            <iconify-icon icon="mdi:heart-outline" class="fs-5"></iconify-icon>
+          </a>
+          <a href="#" class="icon-action-btn d-none d-lg-flex" title="Thông báo" id="notif-bell" onclick="PetCoreNotif.toggle();return false;" style="position:relative;">
+            <iconify-icon icon="mdi:bell-outline" class="fs-5"></iconify-icon>
+            <span id="notif-badge" style="display:none;background:var(--copper);position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;font-size:11px;line-height:18px;text-align:center;color:#fff;border-radius:50%;padding:0 4px;font-weight:600;pointer-events:none;">0</span>
+          </a>
+          <a href="#" class="icon-action-btn cart-trigger" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart"
+            title="Giỏ hàng" data-auth-cart>
+            <iconify-icon icon="mdi:cart-outline" class="fs-5"></iconify-icon>
+            <span class="cart-badge-float">0</span>
+          </a>
+          <button class="icon-action-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
+            id="mobile-menu-btn">
+            <iconify-icon icon="tabler:menu-2" class="fs-5"></iconify-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════
+       MAIN DASHBOARD CONTAINER
+  ══════════════════════════════════════ -->
+  <main class="container-xl py-2">
+    <div class="dash-grid">
+
+      <!-- ══════ SIDEBAR LEFT: PETS SELECTOR ══════ -->
+      <aside class="dash-pet-sidebar">
+        <div class="section-eyebrow mb-2">Thú cưng của tôi</div>
+        <div id="petSelectorList">
+          <div class="pet-sel-card active" data-name="" data-id="">
+            <div class="pet-avatar">🐾</div>
+            <div class="pet-sel-info">
+              <h6>Đang tải...</h6>
+              <p>Vui lòng đợi</p>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-add-pet" id="btnOpenAddPet">
+          <iconify-icon icon="tabler:plus"></iconify-icon> Thêm thú cưng mới
+        </button>
+      </aside>
+
+      <!-- ══════ MAIN CONTENT AREA ══════ -->
+      <section class="dash-main-container">
+
+        <!-- Header info -->
+        <div class="dash-section-card">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+              <div class="section-eyebrow mb-1">Bảng theo dõi sức khỏe</div>
+              <h2 class="section-heading mb-0">Hồ sơ của bé <span id="activePetName">...</span> 🐾</h2>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="waggy-btn waggy-btn-outline" id="btnEditPet" style="display:none;">
+                <iconify-icon icon="tabler:pencil"></iconify-icon> Sửa
+              </button>
+              <button type="button" class="waggy-btn waggy-btn-outline" id="btnDeletePet" style="display:none; color:var(--danger, #dc3545); border-color:var(--danger, #dc3545);">
+                <iconify-icon icon="tabler:trash"></iconify-icon> Xóa
+              </button>
+              <a href="chatbot.html" class="waggy-btn waggy-btn-primary">
+              <iconify-icon icon="tabler:message-chatbot"></iconify-icon> Tư vấn với Bác sĩ AI
+            </a>
+          </div>
+        </div>
+
+        <!-- Weight tracker -->
+        <div class="dash-section-card">
+          <div class="dash-card-header">
+            <h3 class="dash-card-title">
+              <iconify-icon icon="tabler:scale-outline"></iconify-icon> Nhật ký Cân nặng (kg)
+            </h3>
+            <div class="d-flex gap-2">
+              <input type="number" step="0.1" class="calc-input" id="newWeightInput" placeholder="Nhập số cân" style="width:140px; height: 38px;">
+              <button class="calc-btn" id="btnLogWeight" style="padding: 0 1rem; font-size: .85rem; height: 38px; border-radius: var(--radius-sm);">Ghi nhận</button>
+            </div>
+          </div>
+          <div class="weight-chart-container">
+            <svg class="weight-chart-svg" viewBox="0 0 600 220" id="weightChart">
+              <defs>
+                <linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--copper)"></stop>
+                  <stop offset="100%" stop-color="var(--copper)" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+              <!-- Horizontal grid lines -->
+              <line class="chart-grid-line" x1="50" y1="30" x2="550" y2="30"></line>
+              <line class="chart-grid-line" x1="50" y1="90" x2="550" y2="90"></line>
+              <line class="chart-grid-line" x1="50" y1="150" x2="550" y2="150"></line>
+              <!-- Chart Line & Area -->
+              <path class="chart-area" d="M50,150 L150,130 L250,110 L350,100 L450,80 L550,60 L550,200 L50,200 Z" id="chartAreaPath"></path>
+              <path class="chart-line" d="M50,150 L150,130 L250,110 L350,100 L450,80 L550,60" id="chartLinePath"></path>
+              <!-- Points -->
+              <g id="chartPointsGroup">
+                <circle class="chart-point" cx="50" cy="150" data-weight="24"></circle>
+                <circle class="chart-point" cx="150" cy="130" data-weight="25"></circle>
+                <circle class="chart-point" cx="250" cy="110" data-weight="26.2"></circle>
+                <circle class="chart-point" cx="350" cy="100" data-weight="27"></circle>
+                <circle class="chart-point" cx="450" cy="80" data-weight="27.8"></circle>
+                <circle class="chart-point" cx="550" cy="60" data-weight="28"></circle>
+              </g>
+              <!-- Labels -->
+              <g id="chartLabelsGroup">
+                <text class="chart-lbl" x="50" y="180">T1</text>
+                <text class="chart-lbl" x="150" y="180">T2</text>
+                <text class="chart-lbl" x="250" y="180">T3</text>
+                <text class="chart-lbl" x="350" y="180">T4</text>
+                <text class="chart-lbl" x="450" y="180">T5</text>
+                <text class="chart-lbl" x="550" y="180">T6</text>
+                <!-- Tooltips weights -->
+                <text class="chart-lbl" x="50" y="132" style="font-weight:700; fill:var(--ink);">24kg</text>
+                <text class="chart-lbl" x="150" y="112" style="font-weight:700; fill:var(--ink);">25kg</text>
+                <text class="chart-lbl" x="250" y="92" style="font-weight:700; fill:var(--ink);">26.2kg</text>
+                <text class="chart-lbl" x="350" y="82" style="font-weight:700; fill:var(--ink);">27kg</text>
+                <text class="chart-lbl" x="450" y="62" style="font-weight:700; fill:var(--ink);">27.8kg</text>
+                <text class="chart-lbl" x="550" y="42" style="font-weight:700; fill:var(--ink);">28kg</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Nutrition Analysis -->
+        <div class="dash-section-card">
+          <h3 class="dash-card-title mb-1">
+            <iconify-icon icon="ph:bowl-food-bold"></iconify-icon> Phân tích chỉ số Dinh dưỡng
+          </h3>
+          <p class="small text-muted mb-4">Các chỉ số mục tiêu hàng ngày được gợi ý dựa trên trọng lượng thực tế của bé.</p>
+          <div class="nutri-stats-grid">
+            <div class="nutri-stat-card">
+              <span class="nutri-stat-num active-kcal" id="nutriKcal">1,450 kcal</span>
+              <span class="nutri-stat-lbl">Mục tiêu DER (Calo)</span>
+            </div>
+            <div class="nutri-stat-card">
+              <span class="nutri-stat-num" id="nutriProtein">85g</span>
+              <span class="nutri-stat-lbl">Đạm tối thiểu</span>
+            </div>
+            <div class="nutri-stat-card">
+              <span class="nutri-stat-num" id="nutriFat">38g</span>
+              <span class="nutri-stat-lbl">Chất béo tiêu chuẩn</span>
+            </div>
+            <div class="nutri-stat-card">
+              <span class="nutri-stat-num" id="nutriFiber">12g</span>
+              <span class="nutri-stat-lbl">Chất xơ khuyến nghị</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Health Schedule (Vaccines & Deworming) -->
+        <div class="dash-section-card">
+          <h3 class="dash-card-title mb-4" style="display:flex;align-items:center;justify-content:space-between;">
+            <span><iconify-icon icon="tabler:calendar-event"></iconify-icon> Lịch Trình Tiêm Phòng &amp; Tẩy Giun</span>
+            <button id="btnGenerateSchedules" class="btn-action-done" style="font-size:13px;padding:6px 16px;">Tạo lịch tự động</button>
+          </h3>
+          <div class="schedule-table-wrap">
+            <table class="schedule-table" id="scheduleTable">
+              <thead>
+                <tr>
+                  <th>Tác vụ điều trị / Vaccine</th>
+                  <th>Ngày dự kiến</th>
+                  <th>Trạng thái</th>
+                  <th>Ghi chú y khoa</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Row 1 -->
+                <tr>
+                  <td><strong>Vaccine phòng dại định kỳ</strong></td>
+                  <td>2026-08-10</td>
+                  <td><span class="status-badge pending">⚠️ Chưa thực hiện</span></td>
+                  <td>Yêu cầu tiêm nhắc lại hàng năm</td>
+                  <td><button class="btn-action-done">Đã tiêm</button></td>
+                </tr>
+                <!-- Row 2 -->
+                <tr>
+                  <td><strong>Tẩy giun định kỳ (Deworming)</strong></td>
+                  <td>2026-07-02</td>
+                  <td><span class="status-badge completed">✓ Đã hoàn thành</span></td>
+                  <td>Thuốc dạng viên nén uống (Endogard)</td>
+                  <td>—</td>
+                </tr>
+                <!-- Row 3 -->
+                <tr>
+                  <td><strong>Vaccine 5-trong-1 (DHPPi)</strong></td>
+                  <td>2026-05-12</td>
+                  <td><span class="status-badge completed">✓ Đã hoàn thành</span></td>
+                  <td>Phòng bệnh ho cũi chó, Parvo, Care</td>
+                  <td>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ══════════════════════════════════════
+       ADD/EDIT PET MODAL (REDESIGNED PREMIUM)
+  ══════════════════════════════════════ -->
+  <div class="add-pet-modal-wrap" id="addPetModal">
+    <div class="add-pet-modal">
+      <div class="modal-hdr">
+        <h5 id="modalTitleText">Thêm hồ sơ thú cưng mới 🐾</h5>
+        <button class="btn-close-modal" id="btnCloseModal">×</button>
+      </div>
+      <form id="addPetForm" onsubmit="return false;" novalidate>
+        <div class="modal-body">
+          <div class="calc-group">
+            <label for="petName">Tên thú cưng <span style="color:#e74c3c;">*</span></label>
+            <input type="text" class="calc-input" id="petName" placeholder="Nhập tên bé, ví dụ: Milo" required>
+            <div class="invalid-feedback" id="petNameFeedback" style="display:none; color:#e74c3c; font-size:.78rem; margin-top:.2rem;">Vui lòng nhập tên thú cưng.</div>
+          </div>
+          <div class="row g-3">
+            <div class="col-6 calc-group">
+              <label for="petType">Giống loài</label>
+              <select class="calc-select" id="petType">
+                <option value="DOG">Chó 🐕</option>
+                <option value="CAT">Mèo 🐈</option>
+                <option value="OTHER">Khác 🐾</option>
+              </select>
+            </div>
+            <div class="col-6 calc-group">
+              <label for="petBreed">Chủng loại giống <span style="color:#e74c3c;">*</span></label>
+              <input type="text" class="calc-input" id="petBreed" placeholder="Ví dụ: Golden Retriever, Poodle..." required>
+              <div class="invalid-feedback" id="petBreedFeedback" style="display:none; color:#e74c3c; font-size:.78rem; margin-top:.2rem;">Vui lòng nhập chủng loại giống.</div>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-6 calc-group">
+              <label for="petWeight">Cân nặng hiện tại (kg) <span style="color:#e74c3c;">*</span></label>
+              <input type="number" step="0.1" class="calc-input" id="petWeight" placeholder="Ví dụ: 8.5" required>
+              <div class="invalid-feedback" id="petWeightFeedback" style="display:none; color:#e74c3c; font-size:.78rem; margin-top:.2rem;">Cân nặng phải lớn hơn 0.</div>
+            </div>
+            <div class="col-6 calc-group">
+              <label for="petBirthDate">Ngày sinh <span style="color:#e74c3c;">*</span></label>
+              <input type="date" class="calc-input" id="petBirthDate" required>
+              <div class="invalid-feedback" id="petBirthDateFeedback" style="display:none; color:#e74c3c; font-size:.78rem; margin-top:.2rem;">Ngày sinh không hợp lệ hoặc ở tương lai.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="waggy-btn waggy-btn-ghost" id="btnCancelModal" style="padding:.55rem 1.4rem; border-radius: var(--radius-sm);">Hủy bỏ</button>
+          <button type="submit" class="waggy-btn waggy-btn-primary" id="btnSavePet" style="padding:.55rem 1.4rem; border-radius: var(--radius-sm);">Lưu hồ sơ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCRIPTS ══════════════ -->
+  <script src="js/jquery-1.11.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+    crossorigin="anonymous"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/notifications.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ── Render Header Auth State ── */
+      if (window.PetCoreAuth) {
+        PetCoreAuth.renderHeaderAuthState();
+      }
+
+      /* ── Check Login for Health Profile ── */
+      if (window.PetCoreAuth && !PetCoreAuth.isLoggedIn()) {
+        const mainContainer = document.querySelector('main.container-xl');
+        if (mainContainer) {
+          PetCoreAuth.showLoginGate(mainContainer, {
+            icon: '📊',
+            title: 'Hồ sơ Sức khỏe Thú cưng',
+            description: 'Đăng nhập vào PetCore để lập hồ sơ theo dõi sức khỏe, cân nặng, dinh dưỡng và nhắc lịch tiêm chủng tự động cho chó mèo.',
+            light: true,
+            benefits: [
+              { icon: '📈', title: 'Biểu đồ theo dõi cân nặng', desc: 'Lưu trữ lịch sử cân nặng trực quan giúp kiểm soát tình trạng dinh dưỡng của bé.' },
+              { icon: '💉', title: 'Quản lý lịch tiêm phòng & tẩy giun', desc: 'Không bao giờ quên các cột mốc tiêm ngừa dại, nhỏ gáy hay sổ giun định kỳ.' },
+              { icon: '🍱', title: 'Tính toán nhu cầu năng lượng DER', desc: 'Hệ thống tự động đề xuất lượng kcal và định lượng grams thức ăn phù hợp.' }
+            ],
+            gradientColors: 'linear-gradient(135deg, var(--sage) 0%, #5b6b4d 60%, var(--ink) 100%)'
+          });
+        }
+        
+        // Hide transition wrapper
+        const pt = document.getElementById('page-transition');
+        if (pt) pt.classList.add('done');
+        return; // Dừng thực thi các logic bên dưới
+      }
+
+      /* Page Transition */
+      const pt = document.getElementById('page-transition');
+      window.addEventListener('DOMContentLoaded', () => {
+        requestAnimationFrame(() => requestAnimationFrame(() => pt.classList.add('done')));
+      });
+
+      /* Page transition out on links */
+      document.querySelectorAll('a[href]').forEach(link => {
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript') || link.hasAttribute('data-bs-toggle')) return;
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          pt.classList.remove('done');
+          setTimeout(() => { window.location.href = href; }, 480);
+        });
+      });
+
+      /* Calculate age from birth date */
+      /* ── AUTH & API ── */
+      let authToken = localStorage.getItem('petcore_token') || '';
+      const API = '/api';
+
+      async function apiFetch(url, opts = {}) {
+        const headers = { 'Content-Type': 'application/json', ...opts.headers };
+        if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+        const res = await fetch(API + url, { ...opts, headers });
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+          return null;
+        }
+        return res.json();
+      }
+
+      /* ── DATA FROM API ── */
+      let petsData = [];
+      let schedulesData = [];
+      let currentPetId = null;
+      let currentPetName = "";
+      let editPetId = null;
+
+      function getAgeFromBirthDate(birthDateStr) {
+        if (!birthDateStr) return 0;
+        const today = new Date();
+        const birthDate = new Date(birthDateStr);
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+          age--;
+        }
+        return age < 0 ? 0 : age;
+      }
+
+      function getAgeText(birthDateStr) {
+        const age = getAgeFromBirthDate(birthDateStr);
+        return age + ' tuổi';
+      }
+
+      function calcDER(species, weight) {
+        if (!weight || weight <= 0) return 0;
+        return species === 'DOG'
+          ? Math.round(70 * Math.pow(weight, 0.75) * 1.5)
+          : Math.round(70 * Math.pow(weight, 0.75) * 1.2);
+      }
+
+      function calcNutrition(der) {
+        return {
+          protein: Math.round(der * 0.05),
+          fat: Math.round(der * 0.02),
+          fiber: Math.round(der * 0.008)
+        };
+      }
+
+      /* ── AUTH CHECK ── */
+      if (!authToken) {
+        window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+        return;
+      }
+
+      /* ── LOAD DATA FROM API ── */
+      async function loadPets() {
+        try {
+          const res = await apiFetch('/pets');
+          petsData = (res && res.data) ? res.data : [];
+        } catch (e) {
+          petsData = [];
+        }
+        return petsData;
+      }
+
+      async function loadSchedules() {
+        try {
+          const res = await apiFetch('/care-schedules');
+          schedulesData = (res && res.data) ? res.data : [];
+        } catch (e) {
+          schedulesData = [];
+        }
+        return schedulesData;
+      }
+
+      async function loadWeightHistory(petId) {
+        try {
+          const res = await apiFetch('/pets/' + petId + '/weight-history');
+          return (res && res.data) ? res.data : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      async function addWeightRecord(petId, weight) {
+        try {
+          await apiFetch('/pets/' + petId + '/weight', {
+            method: 'POST',
+            body: JSON.stringify({ weight: weight, recordedAt: new Date().toISOString().split('T')[0] })
+          });
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function createPet(petData) {
+        try {
+          const res = await apiFetch('/pets', { method: 'POST', body: JSON.stringify(petData) });
+          return res && res.data;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function updatePet(petId, petData) {
+        try {
+          const res = await apiFetch('/pets/' + petId, { method: 'PUT', body: JSON.stringify(petData) });
+          return res && res.data;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function deletePetApi(petId) {
+        try {
+          await apiFetch('/pets/' + petId, { method: 'DELETE' });
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function updateScheduleStatus(scheduleId, status) {
+        try {
+          await apiFetch('/care-schedules/' + scheduleId + '/status', {
+            method: 'PUT',
+            body: JSON.stringify({ status: status })
+          });
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function createSchedule(scheduleData) {
+        try {
+          const res = await apiFetch('/care-schedules', { method: 'POST', body: JSON.stringify(scheduleData) });
+          return res && res.data;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      /* Update UI */
+      async function renderPetProfile(name) {
+        const pet = petsData.find(p => p.name === name);
+        const emptyState = document.getElementById('petEmptyState');
+        const mainContainer = document.querySelector('.dash-main-container');
+
+        if (!pet) {
+          currentPetId = null;
+          currentPetName = "";
+          document.getElementById('activePetName').textContent = "Chưa có thú cưng";
+          document.getElementById('btnEditPet').style.display = 'none';
+          document.getElementById('btnDeletePet').style.display = 'none';
+          document.getElementById('newWeightInput').disabled = true;
+          document.getElementById('btnLogWeight').disabled = true;
+          document.getElementById('nutriKcal').textContent = '0 kcal';
+          document.getElementById('nutriProtein').textContent = '0g';
+          document.getElementById('nutriFat').textContent = '0g';
+          document.getElementById('nutriFiber').textContent = '0g';
+          document.getElementById('chartPointsGroup').innerHTML = '';
+          document.getElementById('chartLabelsGroup').innerHTML = '';
+          document.getElementById('chartLinePath').setAttribute('d', '');
+          document.getElementById('chartAreaPath').setAttribute('d', '');
+          document.querySelector('#scheduleTable tbody').innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Vui lòng thêm thú cưng để xem lịch trình</td></tr>';
+          return;
+        }
+
+        currentPetId = pet.petId;
+        currentPetName = pet.name;
+        document.getElementById('activePetName').textContent = pet.name;
+        document.getElementById('btnEditPet').style.display = 'inline-block';
+        document.getElementById('btnDeletePet').style.display = 'inline-block';
+        document.getElementById('newWeightInput').disabled = false;
+        document.getElementById('btnLogWeight').disabled = false;
+
+        const weight = pet.currentWeight || 0;
+        const der = calcDER(pet.species, weight);
+        const nutri = calcNutrition(der);
+
+        document.getElementById('nutriKcal').textContent = der.toLocaleString('vi-VN') + ' kcal';
+        document.getElementById('nutriProtein').textContent = nutri.protein + 'g';
+        document.getElementById('nutriFat').textContent = nutri.fat + 'g';
+        document.getElementById('nutriFiber').textContent = nutri.fiber + 'g';
+
+        const weightHistory = await loadWeightHistory(pet.petId);
+        const weights = weightHistory.map(wh => parseFloat(wh.weight));
+        const months = weightHistory.map(wh => {
+          const d = new Date(wh.recordedAt);
+          return 'T' + (d.getMonth() + 1);
+        });
+        const petForChart = { weights, months };
+        renderChart(petForChart);
+
+        const petSchedules = schedulesData.filter(s => s.pet && s.pet.petId === pet.petId);
+        renderScheduleFromApi(petSchedules);
+      }
+
+      async function renderScheduleFromApi(schedules) {
+        const tbody = document.querySelector('#scheduleTable tbody');
+        if (!schedules || schedules.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Chưa có lịch trình chăm sóc nào.</td></tr>';
+          return;
+        }
+
+        const typeMap = { VACCINE: '💉 Vaccine', DEWORM: '💊 Tẩy giun' };
+        const statusMap = { PENDING: 'pending', DONE: 'completed', OVERDUE: 'pending' };
+
+        tbody.innerHTML = schedules.map(task => {
+          const typeLabel = typeMap[task.type] || task.type;
+          const statusClass = statusMap[task.status] || 'pending';
+          const statusText = task.status === 'DONE' ? '✓ Hoàn thành' : (task.status === 'OVERDUE' ? '⚠ Quá hạn' : '⏳ Đang chờ');
+          return `<tr>
+            <td><strong>${task.title || typeLabel}</strong></td>
+            <td>${task.scheduledDate || ''}</td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+            <td>${task.notes || ''}</td>
+            <td>${task.status === 'PENDING' ? `<button class="btn-action-done" data-id="${task.scheduleId}">Đã xong</button>` : '—'}</td>
+          </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('.btn-action-done').forEach(btn => {
+          btn.addEventListener('click', async function () {
+            const id = parseInt(this.dataset.id);
+            await updateScheduleStatus(id, 'DONE');
+            await loadSchedules();
+            renderPetProfile(currentPetName);
+          });
+        });
+      }
+
+      async function generateSchedulesForPet() {
+        if (!currentPetId) { alert('Vui lòng chọn thú cưng trước.'); return; }
+        const pet = petsData.find(p => p.petId === currentPetId);
+        if (pet && !pet.dateOfBirth) { alert('Thú cưng chưa có ngày sinh, không thể tạo lịch tự động.'); return; }
+        if (!confirm('Tạo lịch tiêm phòng & tẩy giun tự động cho ' + currentPetName + '?')) return;
+        try {
+          const res = await apiFetch('/care-schedules/generate/' + currentPetId, { method: 'POST' });
+          if (res && res.success !== false) {
+            await loadSchedules();
+            const petSchedules = schedulesData.filter(s => s.pet && s.pet.petId === currentPetId);
+            renderScheduleFromApi(petSchedules);
+            alert(res.message || 'Hoàn tất!');
+          } else {
+            alert(res?.message || 'Không thể tạo lịch');
+          }
+        } catch (e) {
+          alert('Lỗi: ' + e.message);
+        }
+      }
+
+      document.getElementById('btnGenerateSchedules').addEventListener('click', generateSchedulesForPet);
+
+      async function renderChart(pet) {
+        const line = document.getElementById('chartLinePath');
+        const area = document.getElementById('chartAreaPath');
+        const ptsGrp = document.getElementById('chartPointsGroup');
+        const lblsGrp = document.getElementById('chartLabelsGroup');
+
+        if (!pet.weights || pet.weights.length === 0) {
+          line.setAttribute('d', '');
+          area.setAttribute('d', '');
+          ptsGrp.innerHTML = '';
+          lblsGrp.innerHTML = '';
+          return;
+        }
+
+        const minW = Math.min(...pet.weights) * 0.9 || 0;
+        const maxW = Math.max(...pet.weights) * 1.1 || 10;
+        const range = maxW - minW || 1;
+        const heightScale = (w) => 180 - ((w - minW) / range) * 140;
+
+        const xSpacing = pet.weights.length > 1 ? 500 / (pet.weights.length - 1) : 0;
+        const points = pet.weights.map((w, index) => {
+          const x = 50 + index * xSpacing;
+          const y = heightScale(w);
+          return { x, y, weight: w };
+        });
+
+        const lineD = points.map((p, i) => `${i===0?'M':'L'}${p.x},${p.y}`).join(' ');
+        line.setAttribute('d', lineD);
+
+        const areaD = points.length > 0 ? `${lineD} L${points[points.length-1].x},200 L${points[0].x},200 Z` : '';
+        area.setAttribute('d', areaD);
+
+        let ptsHtml = '';
+        points.forEach(p => {
+          ptsHtml += `<circle class="chart-point" cx="${p.x}" cy="${p.y}" data-weight="${p.weight}"></circle>`;
+        });
+        ptsGrp.innerHTML = ptsHtml;
+
+        let lblsHtml = '';
+        points.forEach((p, idx) => {
+          lblsHtml += `
+            <text class="chart-lbl" x="${p.x}" y="200">${pet.months[idx] || ''}</text>
+            <text class="chart-lbl" x="${p.x}" y="${p.y - 14}" style="font-weight:700; fill:var(--ink);">${p.weight}kg</text>
+          `;
+        });
+        lblsGrp.innerHTML = lblsHtml;
+      }
+
+      function renderSchedule(pet) {
+        renderScheduleFromApi(schedulesData.filter(s => s.pet && s.pet.petId === pet.petId));
+      }
+
+      async function renderSidebarList() {
+        const selectorList = document.getElementById('petSelectorList');
+        selectorList.innerHTML = '';
+
+        petsData.forEach(pet => {
+          const age = getAgeFromBirthDate(pet.dateOfBirth);
+          const avatar = pet.species === 'DOG' ? '🦮' : (pet.species === 'CAT' ? '🐈' : '🐾');
+          const petTypeVi = pet.species === 'DOG' ? 'Chó' : (pet.species === 'CAT' ? 'Mèo' : 'Khác');
+          const activeClass = pet.petId === currentPetId ? 'active' : '';
+
+          const cardHtml = `
+            <div class="pet-sel-card ${activeClass}" data-name="${pet.name}" data-id="${pet.petId}">
+              <div class="pet-avatar">${avatar}</div>
+              <div class="pet-sel-info">
+                <h6>${pet.name}</h6>
+                <p>${petTypeVi} · ${age} tuổi</p>
+              </div>
+            </div>
+          `;
+          selectorList.insertAdjacentHTML('beforeend', cardHtml);
+        });
+      }
+
+      /* ── Switch Pet Profile Sidebar ── */
+      const selectorList = document.getElementById('petSelectorList');
+      selectorList.addEventListener('click', (e) => {
+        const card = e.target.closest('.pet-sel-card');
+        if (!card) return;
+
+        selectorList.querySelectorAll('.pet-sel-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        renderPetProfile(card.dataset.name);
+      });
+
+      /* ── Weight Logger ── */
+      document.getElementById('btnLogWeight').addEventListener('click', async () => {
+        const input = document.getElementById('newWeightInput');
+        const val = parseFloat(input.value);
+        if (!val || val <= 0) {
+          alert('Cân nặng ghi nhận phải là số dương lớn hơn 0.');
+          return;
+        }
+
+        if (!currentPetId) return;
+
+        await addWeightRecord(currentPetId, val);
+        await loadPets();
+        await renderPetProfile(currentPetName);
+        await renderSidebarList();
+        input.value = '';
+      });
+
+      /* ── Add/Edit Pet Modal ── */
+      const modal = document.getElementById('addPetModal');
+      const btnOpen = document.getElementById('btnOpenAddPet');
+      const btnClose = document.getElementById('btnCloseModal');
+      const btnCancel = document.getElementById('btnCancelModal');
+      const form = document.getElementById('addPetForm');
+
+      const openModal = (mode = 'add') => {
+        document.querySelectorAll('.invalid-feedback').forEach(f => f.style.display = 'none');
+        document.querySelectorAll('.calc-input').forEach(i => i.style.borderColor = '');
+
+        if (mode === 'edit') {
+          const pet = petsData.find(p => p.petId === currentPetId);
+          if (!pet) return;
+          editPetId = currentPetId;
+          document.getElementById('modalTitleText').textContent = 'Chỉnh sửa hồ sơ thú cưng 📝';
+          document.getElementById('petName').value = pet.name;
+          document.getElementById('petType').value = pet.species || 'DOG';
+          document.getElementById('petBreed').value = pet.breed || '';
+          document.getElementById('petWeight').value = pet.currentWeight || '';
+          document.getElementById('petBirthDate').value = pet.dateOfBirth || '';
+        } else {
+          editPetId = null;
+          document.getElementById('modalTitleText').textContent = 'Thêm hồ sơ thú cưng mới 🐾';
+          form.reset();
+        }
+        modal.classList.add('open');
+      };
+
+      const closeModal = () => modal.classList.remove('open');
+
+      btnOpen.addEventListener('click', () => openModal('add'));
+      btnClose.addEventListener('click', closeModal);
+      btnCancel.addEventListener('click', closeModal);
+
+      /* Edit Pet Action button click */
+      document.getElementById('btnEditPet').addEventListener('click', () => {
+        openModal('edit');
+      });
+
+      /* Delete Pet Action button click */
+      document.getElementById('btnDeletePet').addEventListener('click', async () => {
+        if (!currentPetId) return;
+        const confirmDelete = confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn hồ sơ của bé ${currentPetName} không? Hành động này không thể hoàn tác.`);
+        if (confirmDelete) {
+          await deletePetApi(currentPetId);
+          await loadPets();
+          await loadSchedules();
+          if (petsData.length > 0) {
+            currentPetId = petsData[0].petId;
+            currentPetName = petsData[0].name;
+          } else {
+            currentPetId = null;
+            currentPetName = "";
+          }
+          await renderSidebarList();
+          await renderPetProfile(currentPetName);
+        }
+      });
+
+      /* Form Submission with full validations */
+      form.addEventListener('submit', async () => {
+        const name = document.getElementById('petName').value.trim();
+        const species = document.getElementById('petType').value;
+        const breed = document.getElementById('petBreed').value.trim();
+        const weight = parseFloat(document.getElementById('petWeight').value);
+        const birthDate = document.getElementById('petBirthDate').value;
+
+        let isValid = true;
+
+        document.querySelectorAll('.invalid-feedback').forEach(f => f.style.display = 'none');
+        document.querySelectorAll('.calc-input').forEach(i => i.style.borderColor = '');
+
+        if (!name) {
+          document.getElementById('petName').style.borderColor = '#e74c3c';
+          document.getElementById('petNameFeedback').style.display = 'block';
+          isValid = false;
+        }
+
+        if (!breed) {
+          document.getElementById('petBreed').style.borderColor = '#e74c3c';
+          document.getElementById('petBreedFeedback').style.display = 'block';
+          isValid = false;
+        }
+
+        if (isNaN(weight) || weight <= 0) {
+          document.getElementById('petWeight').style.borderColor = '#e74c3c';
+          document.getElementById('petWeightFeedback').style.display = 'block';
+          isValid = false;
+        }
+
+        if (!birthDate) {
+          document.getElementById('petBirthDate').style.borderColor = '#e74c3c';
+          document.getElementById('petBirthDateFeedback').textContent = 'Vui lòng chọn ngày sinh.';
+          document.getElementById('petBirthDateFeedback').style.display = 'block';
+          isValid = false;
+        } else {
+          const selectedDate = new Date(birthDate);
+          const today = new Date();
+          selectedDate.setHours(0,0,0,0);
+          today.setHours(0,0,0,0);
+          if (selectedDate > today) {
+            document.getElementById('petBirthDate').style.borderColor = '#e74c3c';
+            document.getElementById('petBirthDateFeedback').textContent = 'Ngày sinh không được ở tương lai.';
+            document.getElementById('petBirthDateFeedback').style.display = 'block';
+            isValid = false;
+          }
+        }
+
+        if (!isValid) return;
+
+        const petPayload = {
+          name,
+          species: species,
+          breed,
+          gender: 'MALE',
+          dateOfBirth: birthDate,
+          currentWeight: weight,
+          activityLevel: 'MEDIUM',
+          healthNote: ''
+        };
+
+        if (editPetId) {
+          await updatePet(editPetId, petPayload);
+        } else {
+          await createPet(petPayload);
+        }
+
+        await loadPets();
+        await loadSchedules();
+        currentPetName = name;
+        const found = petsData.find(p => p.name === name);
+        if (found) currentPetId = found.petId;
+        await renderSidebarList();
+        await renderPetProfile(currentPetName);
+        closeModal();
+      });
+
+      // Initial Render
+      (async () => {
+        await loadPets();
+        await loadSchedules();
+        if (petsData.length > 0) {
+          currentPetId = petsData[0].petId;
+          currentPetName = petsData[0].name;
+        }
+        await renderSidebarList();
+        await renderPetProfile(currentPetName);
+      })();
+
+    })();
+  </script>
+
+</body>
+
+</html>

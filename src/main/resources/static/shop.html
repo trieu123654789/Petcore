@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <title>Cửa hàng — PetCore | Tất cả sản phẩm thú cưng</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Khám phá 500+ sản phẩm thú cưng cao cấp tại PetCore — thức ăn, quần đồ chơi & phụ kiện cho chó, mèo, chim và nhiều hơn nữa. Miễn phí vận chuyển đơn từ 500K.">
+  <meta name="keywords" content="cửa hàng thú cưng, thức ăn chó, thức ăn mèo, quần thú cưng, phụ kiện thú cưng, đồ chơi thú cưng, petcore shop">
+  <meta name="author" content="PetCore">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+  <link rel="stylesheet" type="text/css" href="css/vendor.css">
+  <link rel="stylesheet" type="text/css" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ── PAGE TRANSITION ── */
+    #page-transition {
+      position: fixed;
+      inset: 0;
+      background: var(--paper);
+      z-index: 99999;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity .5s var(--ease);
+    }
+    #page-transition.done { opacity: 0; }
+
+    /* ── SHOP HERO ── */
+    .shop-hero {
+      background: linear-gradient(135deg, var(--paper) 0%, var(--paper-deep) 60%, var(--copper-soft) 100%);
+      padding: clamp(3rem, 6vw, 5rem) 0 clamp(2.5rem, 5vw, 4rem);
+      position: relative;
+      overflow: hidden;
+    }
+    .shop-hero::before {
+      content:'';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--copper-soft) 0%, transparent 70%);
+      top: -200px; right: -100px;
+      opacity: .45;
+      pointer-events: none;
+    }
+    .shop-hero::after {
+      content:'';
+      position: absolute;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--sage-soft) 0%, transparent 70%);
+      bottom: -120px; left: -60px;
+      opacity: .35;
+      pointer-events: none;
+    }
+    .shop-hero-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .shop-hero-title {
+      font-family: var(--display-font);
+      font-size: clamp(2rem, 4.5vw, 3.5rem);
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-bottom: .75rem;
+    }
+    .shop-hero-sub {
+      color: var(--stone);
+      font-size: 1.05rem;
+      margin-bottom: 1.5rem;
+    }
+    .shop-hero-stats {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .shop-hstat { display: flex; flex-direction: column; gap: .1rem; }
+    .shop-hstat-num {
+      font-family: var(--display-font);
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--copper);
+      line-height: 1;
+    }
+    .shop-hstat-lbl { font-size: .75rem; color: var(--stone); letter-spacing: .08em; text-transform: uppercase; font-weight: 500; }
+    .shop-hstat-div { width: 1px; background: var(--line); align-self: stretch; }
+
+    /* ── BREADCRUMB ── */
+    .shop-breadcrumb { margin-bottom: 1.5rem; }
+    .shop-breadcrumb .breadcrumb { margin: 0; padding: 0; background: transparent; }
+    .shop-breadcrumb .breadcrumb-item a { color: var(--copper); font-size: .85rem; }
+    .shop-breadcrumb .breadcrumb-item.active { color: var(--stone); font-size: .85rem; }
+    .shop-breadcrumb .breadcrumb-item+.breadcrumb-item::before { color: var(--stone); }
+
+    /* ── SHOP LAYOUT ── */
+    .shop-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 2rem;
+      align-items: start;
+      padding: 2.5rem 0 4rem;
+    }
+    @media (max-width: 991px) {
+      .shop-layout { grid-template-columns: 1fr; }
+      .shop-sidebar { display: none; }
+      .shop-sidebar.mobile-open { display: block; }
+    }
+
+    /* ── SIDEBAR ── */
+    .shop-sidebar {
+      position: sticky;
+      top: calc(var(--header-height) + 1rem);
+    }
+    .filter-card {
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+    .filter-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .9rem 1.1rem;
+      font-weight: 600;
+      font-size: .88rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background .2s;
+    }
+    .filter-title:hover { background: var(--paper-deep); }
+    .filter-title-left { display: flex; align-items: center; gap: .5rem; color: var(--ink); }
+    .filter-title iconify-icon { color: var(--copper); font-size: 1rem; }
+    .filter-title .ft-chevron { color: var(--stone); font-size: 1rem; transition: transform .3s var(--ease); }
+    .filter-title.collapsed .ft-chevron { transform: rotate(-90deg); }
+    .filter-body {
+      padding: 0 1.1rem;
+      max-height: 400px;
+      overflow: hidden;
+      transition: max-height .35s var(--ease), opacity .25s, padding .25s;
+      opacity: 1;
+    }
+    .filter-body.collapsed { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; }
+    .filter-body-inner { padding: .4rem 0 1rem; }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      padding: .4rem 0;
+    }
+    .filter-option label {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .88rem;
+      cursor: pointer;
+      flex: 1;
+    }
+    .filter-option input[type=checkbox],
+    .filter-option input[type=radio] {
+      accent-color: var(--copper);
+      width: 15px; height: 15px;
+      cursor: pointer;
+    }
+    .filter-option .fcount {
+      font-size: .75rem;
+      color: var(--stone);
+    }
+
+    .price-range-row {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin: .75rem 0;
+    }
+    .price-range-input {
+      width: 100%;
+      padding: .4rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: .85rem;
+      font-family: var(--body-font);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .price-range-input:focus { outline: none; border-color: var(--copper); box-shadow: 0 0 0 3px rgba(184,112,63,.12); }
+    .price-sep { color: var(--stone); font-size: .85rem; flex-shrink: 0; }
+    .price-presets { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .75rem; }
+    .price-preset {
+      padding: .3rem .7rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      background: transparent;
+      font-size: .78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+      font-family: var(--body-font);
+    }
+    .price-preset:hover, .price-preset.active {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: #fff;
+    }
+    .btn-apply-filter {
+      width: 100%;
+      padding: .55rem;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--body-font);
+      font-weight: 600;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-apply-filter:hover { background: var(--copper); }
+
+    /* Active filters */
+    .active-filters {
+      background: var(--paper-deep);
+      border: 1px solid var(--copper-soft);
+      border-radius: var(--radius-sm);
+      padding: .75rem 1rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .active-filters.visible { display: block; }
+    .af-head { display: flex; align-items: center; justify-content: space-between; font-size: .82rem; font-weight: 600; margin-bottom: .5rem; }
+    .af-clear { background: none; border: none; color: var(--copper); font-size: .78rem; cursor: pointer; padding: 0; font-family: var(--body-font); }
+    .af-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .af-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      padding: .2rem .6rem;
+      background: var(--copper);
+      color: #fff;
+      border-radius: var(--radius-pill);
+      font-size: .75rem;
+      font-weight: 500;
+    }
+    .af-tag-x { cursor: pointer; opacity: .8; font-size: .85em; }
+
+    /* ── SORT BAR ── */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: .9rem 1.25rem;
+      background: var(--paper-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+    }
+    .result-count { font-size: .88rem; color: var(--stone); }
+    .result-count strong { color: var(--ink); font-weight: 700; }
+    .sort-controls { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .sort-select {
+      padding: .4rem .9rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-pill);
+      font-family: var(--body-font);
+      font-size: .82rem;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .sort-select:focus { outline: none; border-color: var(--copper); }
+    .view-toggle { display: flex; gap: .25rem; }
+    .vt-btn {
+      width: 34px; height: 34px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--stone);
+      transition: all .15s;
+      font-size: 1rem;
+    }
+    .vt-btn.active, .vt-btn:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .mobile-filter-btn {
+      display: none;
+      align-items: center;
+      gap: .4rem;
+      padding: .4rem .9rem;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: var(--radius-pill);
+      font-family: var(--body-font);
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    @media (max-width: 991px) { .mobile-filter-btn { display: inline-flex; } }
+
+    /* ── PRODUCT GRID ── */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .product-grid.list-view { grid-template-columns: 1fr; }
+    @media (max-width: 1200px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 576px) { .product-grid { grid-template-columns: repeat(2, 1fr); gap: .75rem; } }
+
+    /* List view card */
+    .product-grid.list-view .pcard { flex-direction: row; }
+    .product-grid.list-view .pcard-img-wrap { width: 200px; flex-shrink: 0; border-radius: var(--radius-md) 0 0 var(--radius-md); }
+    .product-grid.list-view .pcard-body { padding: 1.25rem 1.5rem; display: flex; flex-direction: column; justify-content: center; }
+
+    /* ── PAGINATION ── */
+    .shop-pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: .35rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+    }
+    .pg-btn {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--line);
+      background: var(--paper-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--body-font);
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all .2s var(--ease);
+      text-decoration: none;
+    }
+    .pg-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .pg-btn.active { background: var(--copper); color: #fff; border-color: var(--copper); }
+    .pg-btn.disabled { opacity: .4; pointer-events: none; }
+
+    /* ── SKELETON ── */
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    @media (max-width: 1200px) { .skeleton-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 576px) { .skeleton-grid { grid-template-columns: repeat(2, 1fr); gap: .75rem; } }
+    .skeleton-card {
+      background: var(--paper-soft);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .skel-img {
+      height: 220px;
+      background: linear-gradient(90deg, var(--paper-deep) 25%, var(--stone-soft) 50%, var(--paper-deep) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    .skel-body { padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+    .skel-line {
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--paper-deep) 25%, var(--stone-soft) 50%, var(--paper-deep) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── PROMO STRIP ── */
+    .shop-promo-strip {
+      background: var(--ink);
+      display: flex;
+      overflow: hidden;
+      padding: .6rem 0;
+    }
+    .shop-promo-track {
+      display: inline-flex;
+      animation: marquee 30s linear infinite;
+      white-space: nowrap;
+    }
+    .shop-promo-item {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: 0 2rem;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(247,241,230,.85);
+    }
+    .shop-promo-item iconify-icon { color: var(--copper); }
+    .shop-promo-dot { color: var(--copper-soft); opacity: .5; }
+
+    /* ── MOBILE FILTER OFFCANVAS ── */
+    .filter-offcanvas-title { font-family: var(--display-font); font-size: 1.3rem; font-weight: 500; }
+  </style>
+</head>
+
+<body>
+
+  <!-- PAGE TRANSITION -->
+  <div id="page-transition"></div>
+
+  <!-- SVG Sprites -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <defs>
+      <symbol id="arrow-right" viewBox="0 0 24 24">
+        <path fill="currentColor"
+          d="M17.92 11.62a1 1 0 0 0-.21-.33l-5-5a1 1 0 0 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1 1 0 0 0 0 1.42a1 1 0 0 0 1.42 0l5-5a1 1 0 0 0 .21-.33a1 1 0 0 0 0-.76Z" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ══════════════════════════════════════
+       OFFCANVAS: CART
+  ══════════════════════════════════════ -->
+  <div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="offcanvasCart">
+    <div class="offcanvas-header px-3 pt-3 pb-2 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <h6 class="fw-bold mb-0">Giỏ hàng</h6>
+        <span class="cart-count-badge" style="display:none;">0</span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-3 d-flex flex-column">
+      <div class="cart-items-list flex-grow-1" id="cart-items-list">
+        <div class="text-center py-5 text-muted"><iconify-icon icon="mdi:cart-outline" style="font-size:2.5rem;opacity:.3;"></iconify-icon><p class="mt-2 small mb-0">Giỏ hàng trống</p></div>
+      </div>
+      <div class="cart-total-row" id="cart-total-row" style="display:none;">
+        <span class="fw-semibold">Tạm tính</span>
+        <span class="cart-total-price fw-bold" id="cart-total-price">0đ</span>
+      </div>
+      <a href="checkout.html" class="waggy-btn waggy-btn-primary w-100 mt-3" id="checkout-btn" style="display:none;">Thanh toán</a>
+      <a href="#" class="waggy-btn waggy-btn-ghost w-100 mt-2" data-bs-dismiss="offcanvas">Tiếp tục mua sắm</a>
+    </div>
+  </div>
+
+  <!-- OFFCANVAS: SEARCH -->
+  <div class="offcanvas offcanvas-end" data-bs-scroll="true" tabindex="-1" id="offcanvasSearch">
+    <div class="offcanvas-header px-4 pt-4 border-bottom">
+      <h5 class="fw-bold mb-0">Tìm kiếm</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-4">
+      <div class="offcanvas-search-bar mt-3">
+        <iconify-icon icon="tabler:search" class="offcanvas-search-icon"></iconify-icon>
+        <input type="text" placeholder="Tìm sản phẩm, thương hiệu..." autofocus />
+      </div>
+      <p class="text-muted small mt-4 mb-2">Tìm kiếm phổ biến</p>
+      <div class="search-chips d-flex flex-wrap gap-2">
+        <a href="#" class="search-chip">Thức ăn chó</a>
+        <a href="#" class="search-chip">Đồ chơi mèo</a>
+        <a href="#" class="search-chip">Quần thú cưng</a>
+        <a href="#" class="search-chip">Lồng chim</a>
+        <a href="#" class="search-chip">Dây dắt</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFCANVAS: MOBILE NAV -->
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasNavbar">
+    <div class="offcanvas-header px-4">
+      <img src="images/logo 2.png" alt="PetCore" style="height:40px;">
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-4">
+      <ul class="mobile-nav-list list-unstyled">
+        <li><a href="index.html" class="mobile-nav-link">Trang chủ</a></li>
+        <li><a href="shop.html" class="mobile-nav-link active">Cửa hàng</a></li>
+        <li><a href="chatbot.html" class="mobile-nav-link">Tư vấn AI</a></li>
+        <li><a href="dashboard.html" class="mobile-nav-link">Hồ sơ sức khỏe</a></li>
+        <li><a href="about.html" class="mobile-nav-link">Giới thiệu</a></li>
+      </ul>
+      <hr>
+      <div class="d-flex gap-3 mt-3">
+        <a href="login.html" class="icon-action-btn" data-auth-account><iconify-icon icon="healthicons:person" class="fs-5"></iconify-icon></a>
+        <a href="wishlist.html" class="icon-action-btn" data-auth-wishlist><iconify-icon icon="mdi:heart-outline" class="fs-5"></iconify-icon></a>
+        <a href="#" class="icon-action-btn" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart">
+          <iconify-icon icon="mdi:cart-outline" class="fs-5"></iconify-icon>
+          <span class="cart-badge-xs">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFCANVAS: MOBILE FILTERS -->
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasFilters">
+    <div class="offcanvas-header px-4 border-bottom">
+      <h5 class="filter-offcanvas-title mb-0">Lọc sản phẩm</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body px-4">
+      <!-- mobile filter content will be cloned by JS -->
+      <div id="mobile-filter-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       ANNOUNCEMENT BAR
+  ══════════════════════════════════════ -->
+  <div id="announcement-bar" role="banner" aria-label="Promotions">
+    <div class="announcement-track">
+      <div class="announcement-content">
+        <span>🐾 MIỄN PHÍ VẬN CHUYỂN đơn từ 500K</span>
+        <span class="ann-dot">·</span>
+        <span>Giảm 20% với mã <strong>PETCORE20</strong></span>
+        <span class="ann-dot">·</span>
+        <span>Sản phẩm mới mỗi tuần 🐕</span>
+        <span class="ann-dot">·</span>
+        <span>🐾 MIỄN PHÍ VẬN CHUYỂN đơn từ 500K</span>
+        <span class="ann-dot">·</span>
+        <span>Giảm 20% với mã <strong>PETCORE20</strong></span>
+        <span class="ann-dot">·</span>
+        <span>Sản phẩm mới mỗi tuần 🐕</span>
+        <span class="ann-dot">·</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       HEADER — STICKY GLASSMORPHISM
+  ══════════════════════════════════════ -->
+  <header id="main-header">
+    <div class="container-xl">
+      <div class="header-inner">
+        <!-- Logo -->
+        <a href="index.html" class="header-logo">
+          <img src="images/logo 2.png" alt="PetCore Logo" style="max-height:46px;">
+        </a>
+
+        <!-- Desktop Search -->
+        <div class="header-search-pill d-none d-lg-flex">
+          <iconify-icon icon="tabler:search" class="search-pill-icon"></iconify-icon>
+          <input type="text" placeholder="Tìm 500+ sản phẩm cho thú cưng của bạn..." id="header-search-input">
+        </div>
+
+        <!-- Desktop Nav -->
+        <nav class="header-nav d-none d-lg-flex align-items-center gap-1">
+          <a href="index.html" class="header-nav-link">Trang chủ</a>
+          <a href="shop.html" class="header-nav-link active">Cửa hàng</a>
+          <a href="chatbot.html" class="header-nav-link">Tư vấn AI</a>
+          <a href="dashboard.html" class="header-nav-link">Hồ sơ sức khỏe</a>
+          <a href="about.html" class="header-nav-link">Giới thiệu</a>
+        </nav>
+
+        <!-- Icon Actions -->
+        <div class="header-icons d-flex align-items-center gap-2">
+          <a href="login.html" class="icon-action-btn d-none d-lg-flex" title="Tài khoản" data-auth-account>
+            <iconify-icon icon="healthicons:person" class="fs-5"></iconify-icon>
+          </a>
+          <a href="wishlist.html" class="icon-action-btn d-none d-lg-flex" title="Yêu thích" data-auth-wishlist>
+            <iconify-icon icon="mdi:heart-outline" class="fs-5"></iconify-icon>
+          </a>
+          <a href="#" class="icon-action-btn d-none d-lg-flex" title="Thông báo" id="notif-bell" onclick="PetCoreNotif.toggle();return false;" style="position:relative;">
+            <iconify-icon icon="mdi:bell-outline" class="fs-5"></iconify-icon>
+            <span id="notif-badge" style="display:none;background:var(--copper);position:absolute;top:-4px;right:-6px;min-width:18px;height:18px;font-size:11px;line-height:18px;text-align:center;color:#fff;border-radius:50%;padding:0 4px;font-weight:600;pointer-events:none;">0</span>
+          </a>
+          <a href="#" class="icon-action-btn cart-trigger" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart"
+            title="Giỏ hàng" data-auth-cart>
+            <iconify-icon icon="mdi:cart-outline" class="fs-5"></iconify-icon>
+            <span class="cart-badge-float">0</span>
+          </a>
+          <button class="icon-action-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar"
+            id="mobile-menu-btn">
+            <iconify-icon icon="tabler:menu-2" class="fs-5"></iconify-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════
+       SHOP HERO
+  ══════════════════════════════════════ -->
+  <section class="shop-hero">
+    <div class="container-xl">
+      <nav class="shop-breadcrumb" aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Trang chủ</a></li>
+          <li class="breadcrumb-item active">Cửa hàng</li>
+        </ol>
+      </nav>
+      <div class="shop-hero-inner">
+        <div class="reveal-up">
+          <div class="section-eyebrow mb-2">500+ sản phẩm có sẵn</div>
+          <h1 class="shop-hero-title">Tất cả sản phẩm <span class="highlight-copper">Thú cưng</span><br>tại một nơi</h1>
+          <p class="shop-hero-sub">Dinh dưỡng cao cấp, thời trang &amp; niềm vui bất tận —<br>được tuyển chọn cho mọi thành viên trong gia đình có lông, có cánh &amp; có vảy.</p>
+          <div class="shop-hero-stats">
+            <div class="shop-hstat">
+              <span class="shop-hstat-num">500+</span>
+              <span class="shop-hstat-lbl">Sản phẩm</span>
+            </div>
+            <div class="shop-hstat-div"></div>
+            <div class="shop-hstat">
+              <span class="shop-hstat-num">500+</span>
+              <span class="shop-hstat-lbl">Khách hàng</span>
+            </div>
+            <div class="shop-hstat-div"></div>
+            <div class="shop-hstat">
+              <span class="shop-hstat-num">4.9★</span>
+              <span class="shop-hstat-lbl">Đánh giá</span>
+            </div>
+            <div class="shop-hstat-div"></div>
+            <div class="shop-hstat">
+              <span class="shop-hstat-num">Free</span>
+              <span class="shop-hstat-lbl">Ship 500K+</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════ -->
+  <div class="container-xl">
+
+    <div class="shop-layout">
+
+      <!-- ══════ SIDEBAR ══════ -->
+      <aside class="shop-sidebar" id="shopSidebar">
+
+        <!-- Active Filters -->
+        <div class="active-filters" id="activeFilters">
+          <div class="af-head">
+            Bộ lọc đang dùng
+            <button class="af-clear" id="clearAllFilters">Xóa tất cả</button>
+          </div>
+          <div class="af-tags" id="afTags"></div>
+        </div>
+
+        <!-- Categories -->
+        <div class="filter-card reveal-up">
+          <div class="filter-title" data-target="cat-body">
+            <span class="filter-title-left">
+              <iconify-icon icon="tabler:category"></iconify-icon> Danh mục
+            </span>
+            <iconify-icon icon="tabler:chevron-down" class="ft-chevron"></iconify-icon>
+          </div>
+          <div class="filter-body" id="cat-body">
+            <div class="filter-body-inner" id="catFilterList">
+              <div class="filter-option">
+                <input type="radio" name="cat" id="cat-all" data-catid="" checked>
+                <label for="cat-all">Tất cả sản phẩm</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pet Type -->
+        <div class="filter-card reveal-up" style="--del:.1s;">
+          <div class="filter-title" data-target="pet-body">
+            <span class="filter-title-left">
+              <iconify-icon icon="tabler:paw"></iconify-icon> Loại thú cưng
+            </span>
+            <iconify-icon icon="tabler:chevron-down" class="ft-chevron"></iconify-icon>
+          </div>
+          <div class="filter-body" id="pet-body">
+            <div class="filter-body-inner">
+              <div class="filter-option">
+                <input type="checkbox" id="pet-dog" data-species="DOG">
+                <label for="pet-dog">🐶 Chó</label>
+              </div>
+              <div class="filter-option">
+                <input type="checkbox" id="pet-cat" data-species="CAT">
+                <label for="pet-cat">🐱 Mèo</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Price -->
+        <div class="filter-card reveal-up" style="--del:.2s;">
+          <div class="filter-title" data-target="price-body">
+            <span class="filter-title-left">
+              <iconify-icon icon="tabler:currency-dollar"></iconify-icon> Khoảng giá
+            </span>
+            <iconify-icon icon="tabler:chevron-down" class="ft-chevron"></iconify-icon>
+          </div>
+          <div class="filter-body" id="price-body">
+            <div class="filter-body-inner">
+              <div class="price-presets">
+                <button class="price-preset" data-min="0" data-max="250000">Dưới 250K</button>
+                <button class="price-preset" data-min="250000" data-max="500000">250K–500K</button>
+                <button class="price-preset" data-min="500000" data-max="999999999">Trên 500K</button>
+              </div>
+              <div class="price-range-row">
+                <input class="price-range-input" type="number" id="priceMin" placeholder="Từ" value="0">
+                <span class="price-sep">—</span>
+                <input class="price-range-input" type="number" id="priceMax" placeholder="Đến" value="100">
+              </div>
+              <button class="btn-apply-filter" id="applyPrice">Áp dụng</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brand -->
+        <div class="filter-card reveal-up" style="--del:.3s;">
+          <div class="filter-title" data-target="brand-body">
+            <span class="filter-title-left">
+              <iconify-icon icon="tabler:building-store"></iconify-icon> Thương hiệu
+            </span>
+            <iconify-icon icon="tabler:chevron-down" class="ft-chevron"></iconify-icon>
+          </div>
+          <div class="filter-body" id="brand-body">
+            <div class="filter-body-inner" id="brandFilterList">
+            </div>
+          </div>
+        </div>
+
+        <!-- Stock -->
+        <div class="filter-card reveal-up" style="--del:.4s;">
+          <div class="filter-title" data-target="stock-body">
+            <span class="filter-title-left">
+              <iconify-icon icon="tabler:package"></iconify-icon> Tình trạng kho
+            </span>
+            <iconify-icon icon="tabler:chevron-down" class="ft-chevron"></iconify-icon>
+          </div>
+          <div class="filter-body" id="stock-body">
+            <div class="filter-body-inner">
+              <div class="filter-option">
+                <input type="checkbox" id="stock-in">
+                <label for="stock-in">Chỉ hiện sản phẩm còn hàng</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rating (disabled – pending backend rating data) -->
+        <!--
+        <div class="filter-card reveal-up" style="--del:.5s;">
+          <div class="filter-title" data-target="rating-body">
+            <span class="filter-title-left">
+              <iconify-icon icon="tabler:star"></iconify-icon> Đánh giá
+            </span>
+            <iconify-icon icon="tabler:chevron-down" class="ft-chevron"></iconify-icon>
+          </div>
+          <div class="filter-body" id="rating-body">
+            <div class="filter-body-inner">
+              <div class="filter-option"><input type="radio" name="rating" id="rating-4" data-rating="4"><label for="rating-4">⭐⭐⭐⭐ 4 sao trở lên</label></div>
+              <div class="filter-option"><input type="radio" name="rating" id="rating-3" data-rating="3"><label for="rating-3">⭐⭐⭐ 3 sao trở lên</label></div>
+              <div class="filter-option"><input type="radio" name="rating" id="rating-2" data-rating="2"><label for="rating-2">⭐⭐ 2 sao trở lên</label></div>
+              <div class="filter-option"><input type="radio" name="rating" id="rating-1" data-rating="1"><label for="rating-1">⭐ 1 sao trở lên</label></div>
+            </div>
+          </div>
+        </div>
+        -->
+
+      </aside>
+
+      <!-- ══════ PRODUCT AREA ══════ -->
+      <div class="shop-main">
+
+        <!-- Sort Bar -->
+        <div class="sort-bar reveal-up">
+          <span class="result-count">Hiển thị <strong id="shown-count">0</strong> / <strong id="totalCount">0</strong> sản phẩm</span>
+          <div class="sort-controls">
+            <button class="mobile-filter-btn" data-bs-toggle="offcanvas" data-bs-target="#offcanvasFilters">
+              <iconify-icon icon="tabler:adjustments-horizontal"></iconify-icon> Lọc
+            </button>
+            <div class="view-toggle" role="group" aria-label="View mode">
+              <button class="vt-btn active" data-view="grid" aria-label="Grid view" id="vt-grid">
+                <iconify-icon icon="tabler:layout-grid"></iconify-icon>
+              </button>
+              <button class="vt-btn" data-view="list" aria-label="List view" id="vt-list">
+                <iconify-icon icon="tabler:list"></iconify-icon>
+              </button>
+            </div>
+            <label style="font-size:.82rem; font-weight:600; white-space:nowrap;">Sắp xếp:</label>
+            <select class="sort-select" id="sortSelect">
+              <option value="">Mới nhất</option>
+              <option value="price_asc">Giá: Thấp → Cao</option>
+              <option value="price_desc">Giá: Cao → Thấp</option>
+              <option value="name_asc">Tên: A → Z</option>
+              <option value="name_desc">Tên: Z → A</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Skeleton Grid -->
+        <div class="skeleton-grid" id="skeletonGrid">
+          <div class="skeleton-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line" style="width:65%;"></div><div class="skel-line" style="width:85%;"></div><div class="skel-line" style="width:45%;"></div></div></div>
+          <div class="skeleton-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line" style="width:55%;"></div><div class="skel-line" style="width:80%;"></div><div class="skel-line" style="width:40%;"></div></div></div>
+          <div class="skeleton-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line" style="width:70%;"></div><div class="skel-line" style="width:90%;"></div><div class="skel-line" style="width:50%;"></div></div></div>
+          <div class="skeleton-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line" style="width:60%;"></div><div class="skel-line" style="width:75%;"></div><div class="skel-line" style="width:45%;"></div></div></div>
+          <div class="skeleton-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line" style="width:65%;"></div><div class="skel-line" style="width:88%;"></div><div class="skel-line" style="width:42%;"></div></div></div>
+          <div class="skeleton-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line" style="width:58%;"></div><div class="skel-line" style="width:82%;"></div><div class="skel-line" style="width:38%;"></div></div></div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid" id="productGrid" style="display:none;" role="list" aria-label="Products">
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" style="display:none; text-align:center; padding:3rem 1rem;">
+          <iconify-icon icon="tabler:search-off" style="font-size:3rem; color:var(--stone); opacity:.4;"></iconify-icon>
+          <h4 style="margin-top:1rem; color:var(--stone); font-family:var(--display-font);">Không tìm thấy sản phẩm</h4>
+          <p style="color:var(--stone); font-size:.9rem;">Hãy thử bộ lọc khác hoặc xem tất cả sản phẩm.</p>
+          <button class="waggy-btn waggy-btn-primary mt-3" onclick="document.getElementById('clearAllFilters').click()">Xóa bộ lọc</button>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="shop-pagination reveal-up" id="shopPagination" aria-label="Pagination" style="display:none;">
+        </nav>
+
+      </div><!-- /shop-main -->
+
+    </div><!-- /shop-layout -->
+  </div><!-- /container-xl -->
+
+  <!-- ══════════════════════════════════════
+       FOOTER — DARK PREMIUM
+  ══════════════════════════════════════ -->
+  <footer id="footer-dark">
+    <div class="container">
+      <div class="footer-grid">
+
+        <div class="footer-brand-col">
+          <img src="images/logo 2.png" alt="PetCore" class="footer-brand-logo">
+          <p class="footer-brand-desc">Điểm đến cao cấp cho mọi thứ thú cưng yêu quý của bạn — dinh dưỡng, phong cách
+            &amp; niềm vui, được trao gửi với yêu thương.</p>
+          <div class="footer-social-row">
+            <a href="#" class="fsoc-btn" aria-label="Facebook"><iconify-icon icon="ri:facebook-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="Instagram"><iconify-icon icon="ri:instagram-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="Twitter"><iconify-icon icon="ri:twitter-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="YouTube"><iconify-icon icon="ri:youtube-fill"></iconify-icon></a>
+            <a href="#" class="fsoc-btn" aria-label="Pinterest"><iconify-icon icon="ri:pinterest-fill"></iconify-icon></a>
+          </div>
+        </div>
+
+        <div class="footer-links-col">
+          <h5 class="footer-col-title">Liên kết nhanh</h5>
+          <ul class="footer-link-list">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="shop.html">Cửa hàng</a></li>
+            <li><a href="about.html">Về chúng tôi</a></li>
+            <li><a href="index.html#latest-blog">Blog</a></li>
+            <li><a href="index.html#footer-dark">Liên hệ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h5 class="footer-col-title">Trung tâm hỗ trợ</h5>
+          <ul class="footer-link-list">
+            <li><a href="about.html">Câu hỏi thường gặp</a></li>
+            <li><a href="checkout.html">Thanh toán</a></li>
+            <li><a href="account.html">Đổi trả &amp; Hoàn tiền</a></li>
+            <li><a href="shop.html">Hướng dẫn thanh toán</a></li>
+            <li><a href="shop.html">Thông tin giao hàng</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-nl-col">
+          <h5 class="footer-col-title">Bản tin của chúng tôi</h5>
+          <p class="footer-brand-desc">Nhận ưu đãi tuần và sản phẩm mới mỗi tuần trực tiếp trong hộp thư của bạn.</p>
+          <div class="footer-nl-input">
+            <input type="email" placeholder="Email của bạn" aria-label="Email cho bản tin">
+            <button type="button" aria-label="Subscribe">
+              <iconify-icon icon="tabler:send"></iconify-icon>
+            </button>
+          </div>
+          <div class="footer-trust-badges">
+            <span class="ftb">🔒 An toàn</span>
+            <span class="ftb">🚚 Giao nhanh</span>
+            <span class="ftb">⭐ 4.9 Đánh giá</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom-bar">
+        <span>© 2026 PetCore. Bảo lưu mọi quyền.</span>
+        <span>Cửa hàng thú cưng cao cấp</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to Top -->
+  <button id="btt-btn" aria-label="Lên đầu trang" title="Lên đầu trang">
+    <iconify-icon icon="tabler:arrow-up"></iconify-icon>
+  </button>
+
+  <!-- Cart Toast -->
+  <div class="toast-cart" id="cartToast" role="status" aria-live="polite">
+    <iconify-icon icon="mdi:check-circle"></iconify-icon>
+    <div>
+      <strong>Đã thêm vào giỏ!</strong>
+      <span class="toast-sub">Xem <giỏ></giỏ> hàng để tiếp tục</span>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCRIPTS ══════════════ -->
+  <script src="js/jquery-1.11.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+    crossorigin="anonymous"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/notifications.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+      const fmtPrice = p => Number(p).toLocaleString('vi-VN') + 'đ';
+      const IMG = id => 'images/item' + ((id % 16) + 1) + '.jpg';
+
+      let allProducts = [];
+      let allCategories = [];
+      let allBrands = [];
+      let currentFilters = { categoryId: '', brandId: '', targetSpecies: '', minPrice: '', maxPrice: '', inStock: false, sort: '', keyword: '' };
+      const PAGE_SIZE = 12;
+      let currentPage = 0;
+
+      /* ── Read URL params for pre-filtering ── */
+      const urlParams = new URLSearchParams(window.location.search);
+      const preCategory = urlParams.get('category');
+      if (preCategory) {
+        currentFilters.categoryId = preCategory;
+      }
+      const preInStock = urlParams.get('inStock');
+      if (preInStock === 'true') {
+        currentFilters.inStock = true;
+        const stockCb = document.getElementById('stock-in');
+        if (stockCb) stockCb.checked = true;
+      }
+
+      /* ── Page Transition ── */
+      const pt = document.getElementById('page-transition');
+      window.addEventListener('DOMContentLoaded', () => {
+        requestAnimationFrame(() => { requestAnimationFrame(() => { pt.classList.add('done'); }); });
+      });
+      document.querySelectorAll('a[href]').forEach(link => {
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript') || link.hasAttribute('data-bs-toggle')) return;
+        link.addEventListener('click', (e) => { e.preventDefault(); pt.classList.remove('done'); setTimeout(() => { window.location.href = href; }, 480); });
+      });
+
+      /* ── Render Auth State ── */
+      if (window.PetCoreAuth) PetCoreAuth.renderHeaderAuthState();
+
+      /* ── Sticky Header ── */
+      const hdr = document.getElementById('main-header');
+      window.addEventListener('scroll', () => hdr.classList.toggle('hdr-scrolled', window.scrollY > 70), { passive: true });
+
+      /* ── Back to Top ── */
+      const btt = document.getElementById('btt-btn');
+      window.addEventListener('scroll', () => btt.classList.toggle('btt-show', window.scrollY > 500), { passive: true });
+      btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      /* ── Scroll Reveal ── */
+      const revObs = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('rev-in'); revObs.unobserve(e.target); } });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+      document.querySelectorAll('.reveal-up').forEach(el => revObs.observe(el));
+
+      /* ── Filter Collapse ── */
+      document.querySelectorAll('.filter-title').forEach(title => {
+        const body = document.getElementById(title.getAttribute('data-target'));
+        title.addEventListener('click', () => { const col = title.classList.toggle('collapsed'); body.classList.toggle('collapsed', col); });
+      });
+
+      /* ── Load Categories from API ── */
+      async function loadCategories() {
+        try {
+          const res = await fetch('/api/categories');
+          const json = await res.json();
+          allCategories = json.data || [];
+          const list = document.getElementById('catFilterList');
+          allCategories.forEach(c => {
+            list.innerHTML += `<div class="filter-option"><input type="radio" name="cat" id="cat-${c.categoryId}" data-catid="${c.categoryId}"><label for="cat-${c.categoryId}">${esc(c.name)}</label></div>`;
+          });
+          document.querySelectorAll('#catFilterList input[name="cat"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+              const catId = radio.dataset.catid || '';
+              currentFilters.categoryId = catId;
+              loadProducts();
+            });
+          });
+
+          if (preCategory) {
+            const targetRadio = document.getElementById('cat-' + preCategory);
+            if (targetRadio) targetRadio.checked = true;
+          }
+        } catch (e) { console.error('Failed to load categories:', e); }
+      }
+
+      /* ── Load Brands from API ── */
+      async function loadBrands() {
+        try {
+          const res = await fetch('/api/brands');
+          const json = await res.json();
+          allBrands = json.data || [];
+          const list = document.getElementById('brandFilterList');
+          allBrands.forEach(b => {
+            list.innerHTML += `<div class="filter-option"><input type="checkbox" id="b-${b.brandId}" data-brandid="${b.brandId}"><label for="b-${b.brandId}">${esc(b.name)}</label></div>`;
+          });
+          list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', () => {
+              const checked = Array.from(list.querySelectorAll('input:checked')).map(el => el.dataset.brandid);
+              currentFilters.brandId = checked.length === 1 ? checked[0] : (checked.length > 1 ? checked[0] : '');
+              loadProducts();
+            });
+          });
+        } catch (e) { console.error('Failed to load brands:', e); }
+      }
+
+      /* ── Pet Type Filter ── */
+      document.querySelectorAll('#pet-body input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const checked = Array.from(document.querySelectorAll('#pet-body input:checked')).map(el => el.dataset.species);
+          if (checked.length === 1) {
+            currentFilters.targetSpecies = checked[0];
+          } else if (checked.length > 1) {
+            currentFilters.targetSpecies = 'BOTH';
+          } else {
+            currentFilters.targetSpecies = '';
+          }
+          loadProducts();
+        });
+      });
+
+      /* ── Stock Filter ── */
+      document.getElementById('stock-in').addEventListener('change', (e) => {
+        currentFilters.inStock = e.target.checked;
+        loadProducts();
+      });
+
+      /* ── Load Products from API ── */
+      async function loadProducts() {
+        const grid = document.getElementById('productGrid');
+        const skeleton = document.getElementById('skeletonGrid');
+        const empty = document.getElementById('emptyState');
+        skeleton.style.display = 'grid';
+        grid.style.display = 'none';
+        empty.style.display = 'none';
+
+        const params = {};
+        if (currentFilters.categoryId) params.categoryId = currentFilters.categoryId;
+        if (currentFilters.brandId) params.brandId = currentFilters.brandId;
+        if (currentFilters.targetSpecies) params.targetSpecies = currentFilters.targetSpecies;
+        if (currentFilters.minPrice) params.minPrice = currentFilters.minPrice;
+        if (currentFilters.maxPrice) params.maxPrice = currentFilters.maxPrice;
+        if (currentFilters.sort) params.sort = currentFilters.sort;
+        if (currentFilters.keyword) params.keyword = currentFilters.keyword;
+
+        try {
+          const q = new URLSearchParams(params).toString();
+          const res = await fetch('/api/products?' + q);
+          const json = await res.json();
+          allProducts = (json.data || []).filter(p => p.status === 'ACTIVE');
+          updateActiveFilters();
+          renderProducts(allProducts);
+        } catch (e) {
+          console.error('Failed to load products:', e);
+          skeleton.style.display = 'none';
+          empty.style.display = 'block';
+        }
+      }
+
+      function renderProducts(products) {
+        const grid = document.getElementById('productGrid');
+        const skeleton = document.getElementById('skeletonGrid');
+        const empty = document.getElementById('emptyState');
+        const pagination = document.getElementById('shopPagination');
+
+        if (currentFilters.inStock) {
+          products = products.filter(p => p.stockQuantity > 0);
+        }
+
+        skeleton.style.display = 'none';
+
+        if (products.length === 0) {
+          grid.style.display = 'none';
+          empty.style.display = 'block';
+          pagination.style.display = 'none';
+          document.getElementById('shown-count').textContent = '0';
+          document.getElementById('totalCount').textContent = '0';
+          return;
+        }
+
+        const totalPages = Math.ceil(products.length / PAGE_SIZE);
+        if (currentPage >= totalPages) currentPage = totalPages - 1;
+        if (currentPage < 0) currentPage = 0;
+        const start = currentPage * PAGE_SIZE;
+        const pageProducts = products.slice(start, start + PAGE_SIZE);
+
+        grid.innerHTML = '';
+        empty.style.display = 'none';
+        grid.style.display = 'grid';
+        document.getElementById('shown-count').textContent = pageProducts.length;
+        document.getElementById('totalCount').textContent = products.length;
+
+        pageProducts.forEach((p, i) => {
+          const catName = p.category ? p.category.name : '';
+          const brandName = p.brand ? p.brand.name : '';
+          const speciesMap = { DOG: '🐶 Chó', CAT: '🐱 Mèo', BOTH: '🐶🐱 Chó & Mèo' };
+          const species = speciesMap[p.targetSpecies] || '';
+          const outOfStock = p.stockQuantity <= 0;
+          const card = document.createElement('div');
+          card.className = 'pcard reveal-up';
+          card.style.animationDelay = (i * 0.05) + 's';
+          card.innerHTML = `
+            ${outOfStock ? '<div class="pcard-badge pcard-badge-sold">Hết hàng</div>' : ''}
+            <div class="pcard-img-wrap">
+              <a href="product.html?id=${p.productId}"><img src="${p.imageUrl || IMG(p.productId)}" alt="${esc(p.name)}" loading="lazy"></a>
+              <div class="pcard-hover-overlay">
+                <a href="product.html?id=${p.productId}" class="pcard-quick-view">Xem nhanh</a>
+                <button class="pcard-wish" aria-label="Yêu thích"><iconify-icon icon="mdi:heart-outline"></iconify-icon></button>
+              </div>
+            </div>
+            <div class="pcard-body">
+              <div class="pcard-cat">${esc(catName)}${brandName ? ' · ' + esc(brandName) : ''}</div>
+              <a href="product.html?id=${p.productId}" class="pcard-name">${esc(p.name)}</a>
+              <div class="pcard-footer">
+                <span class="pcard-price">${fmtPrice(p.price)}</span>
+                <button class="pcard-add-btn${outOfStock ? ' pcard-add-btn-disabled' : ''}" ${outOfStock ? 'disabled' : ''} data-productid="${p.productId}" data-name="${esc(p.name)}" data-price="${p.price}">
+                  <iconify-icon icon="${outOfStock ? 'mdi:cart-off' : 'mdi:cart-plus'}"></iconify-icon> ${outOfStock ? 'Hết' : 'Thêm'}
+                </button>
+              </div>
+            </div>`;
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('.reveal-up').forEach(el => revObs.observe(el));
+        initAddToCart();
+
+        if (totalPages <= 1) {
+          pagination.style.display = 'none';
+        } else {
+          pagination.style.display = 'flex';
+          let html = '<a href="#" class="pg-btn' + (currentPage === 0 ? ' disabled' : '') + '" data-page="' + (currentPage - 1) + '">&#8249;</a>';
+          for (let i = 0; i < totalPages; i++) {
+            html += '<a href="#" class="pg-btn' + (i === currentPage ? ' active' : '') + '" data-page="' + i + '">' + (i + 1) + '</a>';
+          }
+          html += '<a href="#" class="pg-btn' + (currentPage >= totalPages - 1 ? ' disabled' : '') + '" data-page="' + (currentPage + 1) + '">&#8250;</a>';
+          pagination.innerHTML = html;
+          pagination.querySelectorAll('.pg-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+              e.preventDefault();
+              const page = parseInt(this.dataset.page);
+              if (isNaN(page) || page < 0 || page >= totalPages) return;
+              currentPage = page;
+              renderProducts(allProducts);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          });
+        }
+      }
+
+      /* ── Price Filters ── */
+      document.getElementById('applyPrice').addEventListener('click', () => {
+        const min = document.getElementById('priceMin').value;
+        const max = document.getElementById('priceMax').value;
+        currentFilters.minPrice = min || '';
+        currentFilters.maxPrice = max || '';
+        loadProducts();
+      });
+      document.querySelectorAll('.price-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.price-preset').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('priceMin').value = btn.dataset.min;
+          document.getElementById('priceMax').value = btn.dataset.max;
+          currentFilters.minPrice = btn.dataset.min;
+          currentFilters.maxPrice = btn.dataset.max;
+          loadProducts();
+        });
+      });
+
+      /* ── Sort ── */
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        currentFilters.sort = e.target.value;
+        loadProducts();
+      });
+
+      /* ── Clear All Filters ── */
+      document.getElementById('clearAllFilters').addEventListener('click', () => {
+        currentFilters = { categoryId: '', brandId: '', targetSpecies: '', minPrice: '', maxPrice: '', inStock: false, sort: '', keyword: '' };
+        document.querySelectorAll('.filter-body input[type="checkbox"]').forEach(i => i.checked = false);
+        document.querySelectorAll('.filter-body input[type="radio"]').forEach(i => i.checked = false);
+        const allRadio = document.getElementById('cat-all');
+        if (allRadio) allRadio.checked = true;
+        document.getElementById('priceMin').value = '';
+        document.getElementById('priceMax').value = '';
+        document.querySelectorAll('.price-preset').forEach(b => b.classList.remove('active'));
+        document.getElementById('sortSelect').value = '';
+        window.history.replaceState({}, '', window.location.pathname);
+        loadProducts();
+      });
+
+      /* ── Active Filters Display ── */
+      function updateActiveFilters() {
+        const tags = document.getElementById('afTags');
+        const panel = document.getElementById('activeFilters');
+        tags.innerHTML = '';
+        const tagsArr = [];
+
+        if (currentFilters.categoryId) {
+          const cat = allCategories.find(c => String(c.categoryId) === String(currentFilters.categoryId));
+          const label = cat ? cat.name : 'Danh mục';
+          tagsArr.push({ label, clear: () => { currentFilters.categoryId = ''; const r = document.getElementById('cat-all'); if (r) r.checked = true; } });
+        }
+        if (currentFilters.brandId) {
+          const brand = allBrands.find(b => String(b.brandId) === String(currentFilters.brandId));
+          const label = brand ? brand.name : 'Thương hiệu';
+          tagsArr.push({ label, clear: () => { currentFilters.brandId = ''; document.querySelectorAll('#brandFilterList input:checked').forEach(i => i.checked = false); } });
+        }
+        if (currentFilters.targetSpecies) {
+          const speciesMap = { DOG: '🐶 Chó', CAT: '🐱 Mèo', BOTH: 'Chó & Mèo' };
+          const label = speciesMap[currentFilters.targetSpecies] || currentFilters.targetSpecies;
+          tagsArr.push({ label, clear: () => { currentFilters.targetSpecies = ''; document.querySelectorAll('#pet-body input:checked').forEach(i => i.checked = false); } });
+        }
+        if (currentFilters.minPrice || currentFilters.maxPrice) {
+          const min = currentFilters.minPrice ? fmtPrice(currentFilters.minPrice) : '0đ';
+          const max = currentFilters.maxPrice ? fmtPrice(currentFilters.maxPrice) : '∞';
+          tagsArr.push({ label: `${min} – ${max}`, clear: () => { currentFilters.minPrice = ''; currentFilters.maxPrice = ''; document.getElementById('priceMin').value = ''; document.getElementById('priceMax').value = ''; document.querySelectorAll('.price-preset').forEach(b => b.classList.remove('active')); } });
+        }
+        if (currentFilters.inStock) {
+          tagsArr.push({ label: 'Còn hàng', clear: () => { currentFilters.inStock = false; document.getElementById('stock-in').checked = false; } });
+        }
+
+        if (tagsArr.length === 0) {
+          panel.classList.remove('visible');
+          return;
+        }
+        panel.classList.add('visible');
+        tagsArr.forEach(t => {
+          const el = document.createElement('span');
+          el.className = 'af-tag';
+          el.innerHTML = esc(t.label) + ' <span class="af-tag-x">\u00d7</span>';
+          el.querySelector('.af-tag-x').addEventListener('click', () => { t.clear(); loadProducts(); });
+          tags.appendChild(el);
+        });
+      }
+
+      /* ── Search (header) ── */
+      const searchInput = document.getElementById('header-search-input');
+      let searchTimer;
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(() => {
+            currentFilters.keyword = searchInput.value.trim();
+            loadProducts();
+          }, 400);
+        });
+      }
+
+      /* ── View Toggle ── */
+      document.querySelectorAll('.vt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.vt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('productGrid').classList.toggle('list-view', btn.dataset.view === 'list');
+        });
+      });
+
+      /* ── Add to Cart (API) ── */
+      function initAddToCart() {
+        document.querySelectorAll('.pcard-add-btn:not([disabled])').forEach(btn => {
+          btn.addEventListener('click', async function () {
+            if (!api.isLoggedIn()) { window.location.href = 'login.html'; return; }
+            const productId = parseInt(this.dataset.productid);
+            const orig = this.innerHTML;
+            try {
+              await api.addToCart(productId, 1);
+              this.innerHTML = '<iconify-icon icon="mdi:check-bold"></iconify-icon> Đã thêm!';
+              this.style.background = 'var(--sage)';
+              this.style.borderColor = 'var(--sage)';
+              if (window.petcore && typeof window.petcore.syncCartBadge === 'function') window.petcore.syncCartBadge();
+              setTimeout(() => { this.innerHTML = orig; this.style.background = ''; this.style.borderColor = ''; }, 1400);
+            } catch (e) {
+              console.error('Add to cart failed:', e);
+            }
+          });
+        });
+      }
+
+      /* ── Wishlist Toggle ── */
+      document.addEventListener('click', async (e) => {
+        const wishBtn = e.target.closest('.pcard-wish');
+        if (!wishBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (!window.PetCoreAuth || !PetCoreAuth.isLoggedIn()) {
+          window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.href);
+          return;
+        }
+        const productId = wishBtn.closest('.pcard-img-wrap')?.querySelector('a')?.href?.split('id=')[1];
+        if (!productId) return;
+        const icon = wishBtn.querySelector('iconify-icon');
+        const isActive = icon.getAttribute('icon') === 'mdi:heart';
+        try {
+          if (isActive) {
+            const res = await PetCoreAuth.apiFetch('/wishlist/' + productId, { method: 'DELETE' });
+            if (res && res.success) {
+              icon.setAttribute('icon', 'mdi:heart-outline');
+              icon.style.color = '';
+              wishBtn.style.background = '';
+              PetCoreAuth.showToast('Đã xóa khỏi danh sách yêu thích', 'success');
+            } else {
+              PetCoreAuth.showToast(res?.message || 'Lỗi khi xóa', 'error');
+            }
+          } else {
+            const res = await PetCoreAuth.apiFetch('/wishlist/' + productId, { method: 'POST' });
+            if (res && res.success) {
+              icon.setAttribute('icon', 'mdi:heart');
+              icon.style.color = '#e74c3c';
+              wishBtn.style.background = 'rgba(231,76,60,.12)';
+              PetCoreAuth.showToast('Đã thêm vào danh sách yêu thích', 'success');
+            } else {
+              PetCoreAuth.showToast(res?.message || 'Lỗi khi thêm', 'error');
+            }
+          }
+        } catch (err) {
+          console.error('Wishlist error:', err);
+          PetCoreAuth.showToast(err.message || 'Lỗi khi cập nhật yêu thích', 'error');
+        }
+      });
+
+      /* ── Init ── */
+      Promise.all([loadCategories(), loadBrands()]).then(() => loadProducts());
+
+    })();
+  </script>
+
+</body>
+
+</html>

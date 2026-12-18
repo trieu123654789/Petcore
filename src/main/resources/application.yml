@@ -1,0 +1,80 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/petcore_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Ho_Chi_Minh
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    cache: ${THEMELEAF_CACHE:false}
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
+            scope:
+              - email
+              - profile
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/google"
+            client-name: Google
+          facebook:
+            client-id: ${FACEBOOK_CLIENT_ID:}
+            client-secret: ${FACEBOOK_CLIENT_SECRET:}
+            scope:
+              - email
+              - public_profile
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/facebook"
+            client-name: Facebook
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:PetCoreDefaultSecretKey2026ForDevelopmentOnly}
+    expiration-ms: 86400000
+    refresh-expiration-ms: 2592000000
+  ai:
+    api-key: ${GEMINI_API_KEY:}
+    api-url: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent"
+    embedding-url: "https://generativelanguage.googleapis.com/v1beta/models/text-embedding-004:embedContent"
+    model: "gemini-2.5-flash-lite"
+  frontend:
+    url: ${FRONTEND_URL:http://localhost:8080}
+  email:
+    from: ${EMAIL_FROM:noreply@petcore.vn}
+  upload:
+    dir: ${UPLOAD_DIR:${user.dir}/uploads}
+  payment:
+    bank-name: "Vietcombank"
+    bank-bin: "970436"
+    account-number: "9941465348"
+    account-holder: "CHAU QUOC TRIEU"
+    unpaid-timeout-minutes: 1440

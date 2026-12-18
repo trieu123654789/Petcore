@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — PetCore Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/admin/css/admin-theme.css">
+</head>
+<body>
+  <div class="admin-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span>Pet<span class="copper">Core</span></span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Tổng quan</div>
+        <a href="dashboard" class="active"><i class="bi bi-grid-1x2-fill nav-icon"></i> Dashboard</a>
+        <div class="nav-label">Quản lý</div>
+        <a href="products"><i class="bi bi-box-seam-fill nav-icon"></i> Sản phẩm</a>
+        <a href="categories"><i class="bi bi-tags-fill nav-icon"></i> Danh mục</a>
+        <a href="brands"><i class="bi bi-award-fill nav-icon"></i> Thương hiệu</a>
+        <a href="orders"><i class="bi bi-receipt-cutoff nav-icon"></i> Đơn hàng</a>
+        <a href="users"><i class="bi bi-people-fill nav-icon"></i> Người dùng</a>
+        <a href="coupons"><i class="bi bi-ticket-perforated-fill nav-icon"></i> Mã giảm giá</a>
+        <a href="reviews"><i class="bi bi-star-fill nav-icon"></i> Đánh giá</a>
+        <a href="notifications"><i class="bi bi-bell-fill nav-icon"></i> Thông báo</a>
+        <a href="shipping"><i class="bi bi-truck"></i> Vận chuyển</a>
+        <div class="nav-label">Dữ liệu</div>
+        <a href="rag"><i class="bi bi-journal-text nav-icon"></i> Cơ sở tri thức (RAG)</a>
+        <a href="stats"><i class="bi bi-bar-chart-line-fill nav-icon"></i> Thống kê</a>
+        <a href="care-schedules"><i class="bi bi-calendar-check-fill nav-icon"></i> Lịch chăm sóc</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="#" id="logoutBtn">&#10179; Đăng xuất</a>
+      </div>
+    </aside>
+    <div class="sidebar-overlay"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle">&#9776;</button>
+        <h2>Dashboard</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-avatar">
+          <div class="avatar-circle">A</div>
+          <span class="admin-name">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="row g-3 mb-4" id="statsCards">
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon copper">&#9783;</div>
+            <div class="stat-info">
+              <h3 id="statUsers">-</h3>
+              <p>Người dùng</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon sage">&#9733;</div>
+            <div class="stat-info">
+              <h3 id="statProducts">-</h3>
+              <p>Sản phẩm</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon ink">&#9776;</div>
+            <div class="stat-info">
+              <h3 id="statOrders">-</h3>
+              <p>Đơn hàng</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon stone">&#36;</div>
+            <div class="stat-info">
+              <h3 id="statRevenue">-</h3>
+              <p>Doanh thu</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header">Đơn hàng gần đây</div>
+            <div class="card-body p-0 table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Mã ĐH</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th><th>Ngày</th></tr>
+                </thead>
+                <tbody id="recentOrders">
+                  <tr><td colspan="5" class="empty-state"><p>Đang tải...</p></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-header">Tồn kho thấp</div>
+            <div class="card-body p-0 table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Sản phẩm</th><th>Tồn</th></tr>
+                </thead>
+                <tbody id="lowStockAlerts">
+                  <tr><td colspan="2" class="empty-state"><p>Đang tải...</p></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mt-2">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">Doanh thu 7 ngày qua</div>
+            <div class="card-body">
+              <div class="chart-bar-group" id="revenueChart"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">Đơn hàng theo trạng thái</div>
+            <div class="card-body">
+              <div class="pie-chart" id="orderPie"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    async function loadDashboard() {
+      try {
+        const end = new Date();
+        const start = new Date();
+        start.setDate(start.getDate() - 365);
+        const fmt = d => d.toISOString().split('T')[0];
+
+        const [usersRes, prodRes, ordersRes, revRes] = await Promise.all([
+          AdminApp.api('/admin/users'),
+          AdminApp.api('/products'),
+          AdminApp.api('/admin/orders'),
+          AdminApp.api(`/admin/stats/revenue?from=${fmt(start)}&to=${fmt(end)}`)
+        ]);
+
+        if (usersRes && usersRes.success) document.getElementById('statUsers').textContent = usersRes.data.length;
+        if (prodRes && prodRes.success) document.getElementById('statProducts').textContent = prodRes.data.length;
+
+        if (ordersRes && ordersRes.success) {
+          document.getElementById('statOrders').textContent = ordersRes.data.length;
+
+          const recent = ordersRes.data.slice(-5).reverse();
+          const tbody = document.getElementById('recentOrders');
+          if (recent.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><p>Chưa có đơn hàng</p></td></tr>';
+          } else {
+            tbody.innerHTML = recent.map(o => `
+              <tr>
+                <td><strong>#${o.orderId}</strong></td>
+                <td>${o.userId ? 'KH#' + o.userId : '-'}</td>
+                <td>${AdminApp.formatCurrency(o.totalAmount)}</td>
+                <td>${AdminApp.statusBadge(o.status)}</td>
+                <td>${AdminApp.formatDate(o.createdAt)}</td>
+              </tr>
+            `).join('');
+          }
+
+          renderOrderPie(ordersRes.data);
+        }
+
+        if (revRes && revRes.success && revRes.data) {
+          document.getElementById('statRevenue').textContent = AdminApp.formatCurrency(revRes.data.totalRevenue || 0);
+        }
+
+        const lowStockRes = await AdminApp.api('/admin/stats/low-stock?threshold=10');
+        const lowTbody = document.getElementById('lowStockAlerts');
+        const items = lowStockRes && lowStockRes.success && Array.isArray(lowStockRes.data) ? lowStockRes.data : [];
+        if (items.length > 0) {
+          lowTbody.innerHTML = items.map(p => `
+            <tr>
+              <td>${p.name || p.productName || '-'}</td>
+              <td><span style="color:#c0392b;font-weight:600">${p.stockQuantity || p.quantity || 0}</span></td>
+            </tr>
+          `).join('');
+        } else {
+          lowTbody.innerHTML = '<tr><td colspan="2" class="empty-state"><p>Không có sản phẩm tồn thấp</p></td></tr>';
+        }
+
+        loadRevenueChart();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadRevenueChart() {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(start.getDate() - 7);
+      const fmt = d => d.toISOString().split('T')[0];
+      try {
+        const [revRes, dailyRes] = await Promise.all([
+          AdminApp.api(`/admin/stats/revenue?from=${fmt(start)}&to=${fmt(end)}`),
+          AdminApp.api(`/admin/stats/revenue-daily?from=${fmt(start)}&to=${fmt(end)}`)
+        ]);
+        const container = document.getElementById('revenueChart');
+        const total = revRes?.success ? (revRes.data?.totalRevenue || 0) : 0;
+        const daily = dailyRes?.success ? dailyRes.data : [];
+
+        if (daily.length === 0) {
+          container.innerHTML = '<p style="color:var(--stone);font-size:0.85rem;text-align:center;padding:40px 0">Chưa có dữ liệu doanh thu</p>';
+          return;
+        }
+
+        const maxRev = Math.max(...daily.map(d => Number(d.revenue) || 0), 1);
+        const barH = 100;
+        const barW = Math.max(24, Math.min(48, Math.floor(380 / daily.length) - 6));
+        const bars = daily.map(d => {
+          const rev = Number(d.revenue) || 0;
+          const h = Math.max(4, (rev / maxRev) * barH);
+          const dateStr = d.date.length > 5 ? d.date.substring(5) : d.date;
+          return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+            <span style="font-size:0.6rem;color:var(--stone);white-space:nowrap">${AdminApp.formatCurrency(rev)}</span>
+            <div style="width:${barW}px;height:${h}px;background:var(--copper);border-radius:3px 3px 0 0;transition:height .4s"></div>
+            <span style="font-size:0.58rem;color:var(--stone)">${dateStr}</span>
+          </div>`;
+        }).join('');
+        container.innerHTML = `
+          <div style="display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:8px 0;min-height:${barH + 50}px;overflow-x:auto">
+            ${bars}
+          </div>
+          <div style="text-align:center;border-top:1px solid var(--line);padding-top:8px;margin-top:4px">
+            <span style="font-size:0.82rem;font-weight:600;color:var(--ink)">Tổng: ${AdminApp.formatCurrency(total)}</span>
+          </div>`;
+      } catch (e) {
+        document.getElementById('revenueChart').innerHTML = '<p style="color:var(--stone);font-size:0.85rem;text-align:center;width:100%">Lỗi tải dữ liệu</p>';
+      }
+    }
+
+    function renderOrderPie(orders) {
+      const container = document.getElementById('orderPie');
+      if (!orders || orders.length === 0) {
+        container.innerHTML = '<p style="color:var(--stone);font-size:0.85rem">Chưa có dữ liệu</p>';
+        return;
+      }
+      const statusLabels = { PENDING: 'Chờ xác nhận', CONFIRMED: 'Đã xác nhận', SHIPPING: 'Đang giao', COMPLETED: 'Hoàn thành', CANCELLED: 'Đã hủy' };
+      const counts = {};
+      const colors = { PENDING: '#f1c40f', CONFIRMED: '#3498db', SHIPPING: '#b8703f', COMPLETED: '#5b6b4d', CANCELLED: '#c0392b' };
+      orders.forEach(o => { counts[o.status] = (counts[o.status] || 0) + 1; });
+      const total = orders.length;
+      const entries = Object.entries(counts);
+      const conicGrad = entries.map(([s, c], i) => {
+        const pct = (c / total) * 100;
+        const offset = entries.slice(0, i).reduce((sum, [, cnt]) => sum + (cnt / total) * 100, 0);
+        return `${colors[s] || '#ccc'} ${offset}% ${offset + pct}%`;
+      }).join(', ');
+      container.innerHTML = `
+        <div class="pie-visual" style="background: conic-gradient(${conicGrad})"></div>
+        <div class="pie-legend">
+          ${entries.map(([s, c]) => `
+            <div class="pie-legend-item">
+              <span class="pie-dot" style="background:${colors[s] || '#ccc'}"></span>
+              ${statusLabels[s] || s} (${c})
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+  </script>
+</body>
+</html>
+

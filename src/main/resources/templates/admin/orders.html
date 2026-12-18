@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đơn hàng — PetCore Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/admin/css/admin-theme.css">
+</head>
+<body>
+  <div class="admin-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span>Pet<span class="copper">Core</span></span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Tổng quan</div>
+        <a href="dashboard"><i class="bi bi-grid-1x2-fill nav-icon"></i> Dashboard</a>
+        <div class="nav-label">Quản lý</div>
+        <a href="products"><i class="bi bi-box-seam-fill nav-icon"></i> Sản phẩm</a>
+        <a href="categories"><i class="bi bi-tags-fill nav-icon"></i> Danh mục</a>
+        <a href="brands"><i class="bi bi-award-fill nav-icon"></i> Thương hiệu</a>
+        <a href="orders" class="active"><i class="bi bi-receipt-cutoff nav-icon"></i> Đơn hàng</a>
+        <a href="users"><i class="bi bi-people-fill nav-icon"></i> Người dùng</a>
+        <a href="coupons"><i class="bi bi-ticket-perforated-fill nav-icon"></i> Mã giảm giá</a>
+        <a href="reviews"><i class="bi bi-star-fill nav-icon"></i> Đánh giá</a>
+        <a href="notifications"><i class="bi bi-bell-fill nav-icon"></i> Thông báo</a>
+        <a href="shipping"><i class="bi bi-truck"></i> Vận chuyển</a>
+        <div class="nav-label">Dữ liệu</div>
+        <a href="rag"><i class="bi bi-journal-text nav-icon"></i> Cơ sở tri thức (RAG)</a>
+        <a href="stats"><i class="bi bi-bar-chart-line-fill nav-icon"></i> Thống kê</a>
+        <a href="care-schedules"><i class="bi bi-calendar-check-fill nav-icon"></i> Lịch chăm sóc</a>
+      </nav>
+      <div class="sidebar-footer"><a href="#" id="logoutBtn">&#10179; Đăng xuất</a></div>
+    </aside>
+    <div class="sidebar-overlay"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle">&#9776;</button>
+        <h2>Đơn hàng</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-avatar">
+          <div class="avatar-circle">A</div>
+          <span class="admin-name">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="alertArea"></div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select class="filter-select" id="statusFilter" onchange="filterOrders()">
+            <option value="">Tất cả trạng thái</option>
+            <option value="PENDING">Chờ xác nhận</option>
+            <option value="CONFIRMED">Đã xác nhận</option>
+            <option value="SHIPPING">Đang giao</option>
+            <option value="COMPLETED">Hoàn thành</option>
+            <option value="CANCELLED">Đã hủy</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-secondary" onclick="exportFile('excel')"><i class="bi bi-file-earmark-excel"></i> Xuất Excel</button>
+          <button class="btn btn-secondary" onclick="exportFile('pdf')"><i class="bi bi-file-earmark-pdf"></i> Xuất PDF</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body p-0 table-wrap">
+          <table>
+            <thead>
+              <tr><th>Mã ĐH</th><th>Khách hàng</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th>Ngày</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="orderTable"><tr><td colspan="7" class="empty-state"><p>Đang tải...</p></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="orderDetailModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Chi tiết đơn hàng #<span id="detailOrderId"></span></h3>
+        <button class="modal-close" onclick="closeOrderDetail()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2"><strong>Khách hàng:</strong> <span id="detailCustomer"></span></div>
+        <div class="mb-2"><strong>Địa chỉ:</strong> <span id="detailAddress"></span></div>
+        <div class="mb-2"><strong>Thanh toán:</strong> <span id="detailPayment"></span></div>
+        <div class="mb-2"><strong>Tổng tiền:</strong> <span id="detailTotal" style="color:var(--copper);font-weight:600"></span></div>
+        <div class="mb-2"><strong>Trạng thái:</strong> <span id="detailStatus"></span></div>
+        <div class="mb-3"><strong>Ngày tạo:</strong> <span id="detailDate"></span></div>
+        <div class="mb-2"><strong>Sản phẩm:</strong></div>
+        <table>
+          <thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Giá</th></tr></thead>
+          <tbody id="detailItems"></tbody>
+        </table>
+        <div class="mt-3">
+          <label style="font-size:0.82rem;font-weight:600;color:var(--stone);display:block;margin-bottom:0.3rem">Cập nhật trạng thái</label>
+          <div style="display:flex;gap:0.5rem;align-items:center">
+            <select class="form-control" id="updateStatusSelect" style="width:200px">
+              <option value="PENDING">Chờ xác nhận</option>
+              <option value="CONFIRMED">Đã xác nhận</option>
+              <option value="SHIPPING">Đang giao</option>
+              <option value="COMPLETED">Hoàn thành</option>
+              <option value="RETURNED">Trả lại</option>
+              <option value="CANCELLED">Đã hủy</option>
+            </select>
+            <button class="btn btn-sm btn-primary" onclick="updateOrderStatus()">Cập nhật</button>
+          </div>
+        </div>
+        <div id="paymentActionArea" class="mt-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let allOrders = [];
+    const VALID_TRANSITIONS = {
+      'PENDING': ['CONFIRMED', 'CANCELLED'],
+      'CONFIRMED': ['SHIPPING', 'CANCELLED'],
+      'SHIPPING': ['COMPLETED', 'RETURNED'],
+      'COMPLETED': [],
+      'CANCELLED': [],
+      'RETURNED': []
+    };
+    const STATUS_LABELS = {
+      'PENDING': 'Chờ xác nhận',
+      'CONFIRMED': 'Đã xác nhận',
+      'SHIPPING': 'Đang giao',
+      'COMPLETED': 'Hoàn thành',
+      'RETURNED': 'Trả lại',
+      'CANCELLED': 'Đã hủy'
+    };
+
+    async function exportFile(type) {
+      const token = AdminApp.getToken();
+      try {
+        const res = await fetch(`/api/admin/orders/export/${type}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) { alert('Xuất file thất bại'); return; }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = type === 'excel' ? 'don-hang.xlsx' : 'don-hang.pdf';
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (e) { alert('Lỗi kết nối'); }
+    }
+
+    async function loadOrders() {
+      try {
+        const res = await AdminApp.api('/admin/orders');
+        if (res && res.success) {
+          allOrders = res.data;
+          renderOrders(allOrders);
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function renderOrders(orders) {
+      const tbody = document.getElementById('orderTable');
+      if (!orders || orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><p>Không có đơn hàng</p></td></tr>';
+        return;
+      }
+      tbody.innerHTML = orders.map(o => {
+        let badge = '';
+        if (o.paymentMethod === 'BANK_TRANSFER') {
+          if (o.paymentStatus === 'PAID') {
+            badge = '<span class="badge bg-success">Đã thanh toán</span> ';
+          } else if (o.paymentStatus === 'UNPAID') {
+            if (o.customerConfirmedAt) {
+              badge = '<span class="badge bg-warning text-dark">Khách đã báo CK</span> ';
+            } else {
+              badge = '<span class="badge bg-secondary">Chờ thanh toán</span> ';
+            }
+          } else if (o.paymentStatus === 'EXPIRED') {
+            badge = '<span class="badge bg-danger">Hết hạn</span> ';
+          }
+        }
+        const payLabel = o.paymentMethod === 'BANK_TRANSFER' ? 'CK Ngân hàng' : (o.paymentMethod || '-');
+        return `<tr>
+          <td><strong>#${o.orderId}</strong></td>
+          <td>${badge}${o.user ? 'KH#' + o.user.userId : (o.userId ? 'KH#' + o.userId : '-')}</td>
+          <td>${AdminApp.formatCurrency(o.totalAmount)}</td>
+          <td>${payLabel}</td>
+          <td>${AdminApp.statusBadge(o.status)}</td>
+          <td>${AdminApp.formatDate(o.createdAt)}</td>
+          <td><button class="btn btn-sm btn-secondary" onclick="viewOrderDetail(${o.orderId})">Chi tiết</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function filterOrders() {
+      const status = document.getElementById('statusFilter').value;
+      let filtered = allOrders;
+      if (status) filtered = filtered.filter(o => o.status === status);
+      renderOrders(filtered);
+    }
+
+    let currentDetailOrder = null;
+
+    async function viewOrderDetail(id) {
+      try {
+        const res = await AdminApp.api(`/admin/orders/${id}`);
+        if (res && res.success) {
+          currentDetailOrder = res.data;
+          document.getElementById('detailOrderId').textContent = res.data.orderId;
+          document.getElementById('detailCustomer').textContent = res.data.userId ? 'KH#' + res.data.userId : '-';
+          document.getElementById('detailAddress').textContent = res.data.shippingAddress || '-';
+          const payLabel = res.data.paymentMethod === 'BANK_TRANSFER' ? 'CK Ngân hàng' : (res.data.paymentMethod || '-');
+          let payInfo = payLabel;
+          if (res.data.paymentMethod === 'BANK_TRANSFER') {
+            if (res.data.paymentStatus === 'PAID') payInfo += ' — <span class="text-success fw-bold">Đã thanh toán</span>';
+            else if (res.data.paymentStatus === 'EXPIRED') payInfo += ' — <span class="text-danger fw-bold">Hết hạn</span>';
+            else if (res.data.customerConfirmedAt) payInfo += ' — <span class="text-warning fw-bold">Khách đã báo CK</span>';
+            else payInfo += ' — <span class="text-muted">Chờ thanh toán</span>';
+          }
+          document.getElementById('detailPayment').innerHTML = payInfo;
+          document.getElementById('detailTotal').textContent = AdminApp.formatCurrency(res.data.totalAmount);
+          document.getElementById('detailStatus').innerHTML = AdminApp.statusBadge(res.data.status);
+          document.getElementById('detailDate').textContent = AdminApp.formatDate(res.data.createdAt);
+          const curStatus = res.data.status;
+          const allowed = VALID_TRANSITIONS[curStatus] || [];
+          const sel = document.getElementById('updateStatusSelect');
+          Array.from(sel.options).forEach(function(opt) {
+            if (opt.value === curStatus || allowed.includes(opt.value)) {
+              opt.disabled = false;
+            } else {
+              opt.disabled = true;
+            }
+          });
+          sel.value = curStatus;
+          sel.disabled = allowed.length === 0;
+          const items = res.data.items || [];
+          const itemsTbody = document.getElementById('detailItems');
+          if (items.length === 0) {
+            itemsTbody.innerHTML = '<tr><td colspan="3" style="color:var(--stone);text-align:center">Không có chi tiết</td></tr>';
+          } else {
+            itemsTbody.innerHTML = items.map(item => `
+              <tr>
+                <td>${item.productName || 'SP#' + (item.productId || '')}</td>
+                <td>${item.quantity || 0}</td>
+                <td>${AdminApp.formatCurrency(item.price || 0)}</td>
+              </tr>
+            `).join('');
+          }
+          // Payment action buttons
+          let actionHtml = '';
+          if (res.data.paymentMethod === 'BANK_TRANSFER' && res.data.paymentStatus === 'UNPAID') {
+            actionHtml = `<button class="btn btn-sm btn-success me-2" onclick="confirmPayment(${res.data.orderId})"><i class="bi bi-check-circle"></i> Xác nhận đã nhận tiền</button>`;
+          }
+          if (res.data.status === 'CANCELLED' && res.data.paymentStatus === 'EXPIRED') {
+            actionHtml = `<button class="btn btn-sm btn-warning" onclick="restoreOrder(${res.data.orderId})"><i class="bi bi-arrow-counterclockwise"></i> Khôi phục đơn</button>`;
+          }
+          document.getElementById('paymentActionArea').innerHTML = actionHtml;
+          document.getElementById('orderDetailModal').classList.add('show');
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function closeOrderDetail() {
+      document.getElementById('orderDetailModal').classList.remove('show');
+    }
+
+    async function confirmPayment(id) {
+      if (!confirm('Xác nhận đã nhận tiền cho đơn #' + id + '?')) return;
+      try {
+        const res = await AdminApp.api(`/admin/orders/${id}/confirm-payment`, { method: 'PUT' });
+        if (res && res.success) {
+          AdminApp.showAlert(document.getElementById('alertArea'), 'Đã xác nhận thanh toán', 'success');
+          closeOrderDetail(); await loadOrders();
+        } else {
+          AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi');
+        }
+      } catch (e) { AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối'); }
+    }
+
+    async function restoreOrder(id) {
+      if (!confirm('Khôi phục đơn #' + id + '?')) return;
+      try {
+        const res = await AdminApp.api(`/admin/orders/${id}/restore`, { method: 'PUT' });
+        if (res && res.success) {
+          AdminApp.showAlert(document.getElementById('alertArea'), 'Đã khôi phục đơn', 'success');
+          closeOrderDetail(); await loadOrders();
+        } else {
+          AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi');
+        }
+      } catch (e) { AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối'); }
+    }
+
+    async function updateOrderStatus() {
+      if (!currentDetailOrder) return;
+      const status = document.getElementById('updateStatusSelect').value;
+      try {
+        const res = await AdminApp.api(`/admin/orders/${currentDetailOrder.orderId}/status`, {
+          method: 'PUT',
+          body: JSON.stringify({ status: status })
+        });
+        if (res && res.success) {
+          AdminApp.showAlert(document.getElementById('alertArea'), 'Đã cập nhật trạng thái đơn hàng', 'success');
+          closeOrderDetail();
+          await loadOrders();
+        } else {
+          AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi cập nhật');
+        }
+      } catch (e) {
+        AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadOrders);
+  </script>
+</body>
+</html>
+

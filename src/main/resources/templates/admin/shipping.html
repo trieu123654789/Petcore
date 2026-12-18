@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vận chuyển — PetCore Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/css/admin-theme.css">
+</head>
+<body>
+  <div class="admin-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span>Pet<span class="copper">Core</span></span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Tổng quan</div>
+        <a href="dashboard"><i class="bi bi-grid-1x2-fill nav-icon"></i> Dashboard</a>
+        <div class="nav-label">Quản lý</div>
+        <a href="products"><i class="bi bi-box-seam-fill nav-icon"></i> Sản phẩm</a>
+        <a href="categories"><i class="bi bi-tags-fill nav-icon"></i> Danh mục</a>
+        <a href="brands"><i class="bi bi-award-fill nav-icon"></i> Thương hiệu</a>
+        <a href="orders"><i class="bi bi-receipt-cutoff nav-icon"></i> Đơn hàng</a>
+        <a href="users"><i class="bi bi-people-fill nav-icon"></i> Người dùng</a>
+        <a href="coupons"><i class="bi bi-ticket-perforated-fill nav-icon"></i> Mã giảm giá</a>
+        <a href="reviews"><i class="bi bi-star-fill nav-icon"></i> Đánh giá</a>
+        <a href="notifications"><i class="bi bi-bell-fill nav-icon"></i> Thông báo</a>
+        <a href="shipping" class="active"><i class="bi bi-truck"></i> Vận chuyển</a>
+        <div class="nav-label">Dữ liệu</div>
+        <a href="rag"><i class="bi bi-journal-text nav-icon"></i> Cơ sở tri thức (RAG)</a>
+        <a href="stats"><i class="bi bi-bar-chart-line-fill nav-icon"></i> Thống kê</a>
+        <a href="care-schedules"><i class="bi bi-calendar-check-fill nav-icon"></i> Lịch chăm sóc</a>
+      </nav>
+      <div class="sidebar-footer"><a href="#" id="logoutBtn">&#10179; Đăng xuất</a></div>
+    </aside>
+    <div class="sidebar-overlay"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle">&#9776;</button>
+        <h2>Vận chuyển</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-avatar">
+          <div class="avatar-circle">A</div>
+          <span class="admin-name">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="alertArea"></div>
+      <div class="toolbar">
+        <div class="toolbar-left"></div>
+        <div class="toolbar-right">
+          <button class="btn btn-primary" onclick="openShippingModal()">+ Thêm đối tác vận chuyển</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body p-0 table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Tên</th><th>SĐT liên hệ</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="shippingTable"><tr><td colspan="5" class="empty-state"><p>Đang tải...</p></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="shippingModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="shippingModalTitle">Thêm đối tác vận chuyển</h3>
+        <button class="modal-close" onclick="closeShippingModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editShippingId">
+        <div class="form-group">
+          <label for="shippingName">Tên</label>
+          <input type="text" class="form-control" id="shippingName" placeholder="Ví dụ: Giao Hang Nhanh">
+        </div>
+        <div class="form-group">
+          <label for="shippingPhone">SĐT liên hệ</label>
+          <input type="text" class="form-control" id="shippingPhone" placeholder="Ví dụ: 0901234567">
+        </div>
+        <div class="form-group">
+          <label for="shippingStatus">Trạng thái</label>
+          <select class="form-control" id="shippingStatus">
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="INACTIVE">INACTIVE</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeShippingModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="saveShipping()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let shippingPartners = [];
+
+    async function loadShippingPartners() {
+      try {
+        const res = await AdminApp.api('/admin/shipping-partners');
+        if (res && res.success) {
+          shippingPartners = res.data;
+          renderShippingPartners();
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function renderShippingPartners() {
+      const tbody = document.getElementById('shippingTable');
+      if (!shippingPartners || shippingPartners.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><p>Không có đối tác vận chuyển</p></td></tr>';
+        return;
+      }
+      tbody.innerHTML = shippingPartners.map(s => `
+        <tr>
+          <td>${s.shippingPartnerId || s.id}</td>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.contactPhone || '-'}</td>
+          <td>${AdminApp.statusBadge(s.status)}</td>
+          <td>
+            <button class="btn btn-sm btn-secondary" onclick="editShipping(${s.shippingPartnerId || s.id})">Sửa</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteShipping(${s.shippingPartnerId || s.id})">Xóa</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openShippingModal(partner) {
+      document.getElementById('editShippingId').value = partner ? (partner.shippingPartnerId || partner.id || '') : '';
+      document.getElementById('shippingModalTitle').textContent = partner ? 'Sửa đối tác vận chuyển' : 'Thêm đối tác vận chuyển';
+      document.getElementById('shippingName').value = partner ? partner.name || '' : '';
+      document.getElementById('shippingPhone').value = partner ? partner.contactPhone || '' : '';
+      document.getElementById('shippingStatus').value = partner ? partner.status || 'ACTIVE' : 'ACTIVE';
+      document.getElementById('shippingModal').classList.add('show');
+    }
+
+    function closeShippingModal() {
+      document.getElementById('shippingModal').classList.remove('show');
+    }
+
+    function editShipping(id) {
+      const partner = shippingPartners.find(s => (s.shippingPartnerId || s.id) === id);
+      if (partner) openShippingModal(partner);
+    }
+
+    async function deleteShipping(id) {
+      if (!await AdminApp.confirm('Bạn có chắc muốn xóa đối tác vận chuyển này?')) return;
+      try {
+        const res = await AdminApp.api(`/admin/shipping-partners/${id}`, { method: 'DELETE' });
+        if (res && res.success) {
+          await loadShippingPartners();
+          AdminApp.showAlert(document.getElementById('alertArea'), 'Đã xóa đối tác vận chuyển', 'success');
+        } else {
+          AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi xóa');
+        }
+      } catch (e) {
+        AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối');
+      }
+    }
+
+    async function saveShipping() {
+      const id = document.getElementById('editShippingId').value;
+      const body = {
+        name: document.getElementById('shippingName').value.trim(),
+        contactPhone: document.getElementById('shippingPhone').value.trim(),
+        status: document.getElementById('shippingStatus').value
+      };
+      try {
+        let res;
+        if (id) {
+          res = await AdminApp.api(`/admin/shipping-partners/${id}`, { method: 'PUT', body: JSON.stringify(body) });
+        } else {
+          res = await AdminApp.api('/admin/shipping-partners', { method: 'POST', body: JSON.stringify(body) });
+        }
+        if (res && res.success) {
+          closeShippingModal();
+          await loadShippingPartners();
+          AdminApp.showAlert(document.getElementById('alertArea'), id ? 'Đã cập nhật đối tác vận chuyển' : 'Đã thêm đối tác vận chuyển', 'success');
+        } else {
+          AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi lưu');
+        }
+      } catch (e) {
+        AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadShippingPartners);
+  </script>
+</body>
+</html>

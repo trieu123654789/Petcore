@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh mục — PetCore Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/admin/css/admin-theme.css">
+</head>
+<body>
+  <div class="admin-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span>Pet<span class="copper">Core</span></span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Tổng quan</div>
+        <a href="dashboard"><i class="bi bi-grid-1x2-fill nav-icon"></i> Dashboard</a>
+        <div class="nav-label">Quản lý</div>
+        <a href="products"><i class="bi bi-box-seam-fill nav-icon"></i> Sản phẩm</a>
+        <a href="categories" class="active"><i class="bi bi-tags-fill nav-icon"></i> Danh mục</a>
+        <a href="brands"><i class="bi bi-award-fill nav-icon"></i> Thương hiệu</a>
+        <a href="orders"><i class="bi bi-receipt-cutoff nav-icon"></i> Đơn hàng</a>
+        <a href="users"><i class="bi bi-people-fill nav-icon"></i> Người dùng</a>
+        <a href="coupons"><i class="bi bi-ticket-perforated-fill nav-icon"></i> Mã giảm giá</a>
+        <a href="reviews"><i class="bi bi-star-fill nav-icon"></i> Đánh giá</a>
+        <a href="notifications"><i class="bi bi-bell-fill nav-icon"></i> Thông báo</a>
+        <a href="shipping"><i class="bi bi-truck"></i> Vận chuyển</a>
+        <div class="nav-label">Dữ liệu</div>
+        <a href="rag"><i class="bi bi-journal-text nav-icon"></i> Cơ sở tri thức (RAG)</a>
+        <a href="stats"><i class="bi bi-bar-chart-line-fill nav-icon"></i> Thống kê</a>
+        <a href="care-schedules"><i class="bi bi-calendar-check-fill nav-icon"></i> Lịch chăm sóc</a>
+      </nav>
+      <div class="sidebar-footer"><a href="#" id="logoutBtn">&#10179; Đăng xuất</a></div>
+    </aside>
+    <div class="sidebar-overlay"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle">&#9776;</button>
+        <h2>Danh mục</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-avatar">
+          <div class="avatar-circle">A</div>
+          <span class="admin-name">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="alertArea"></div>
+      <div class="toolbar">
+        <div class="toolbar-left"></div>
+        <div class="toolbar-right">
+          <button class="btn btn-primary" onclick="openCategoryModal()">+ Thêm danh mục</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body p-0 table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Tên danh mục</th><th>Mô tả</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="categoryTable"><tr><td colspan="4" class="empty-state"><p>Đang tải...</p></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="categoryModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="catModalTitle">Thêm danh mục</h3>
+        <button class="modal-close" onclick="closeCategoryModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editCategoryId">
+        <div class="form-group">
+          <label for="catName">Tên danh mục</label>
+          <input type="text" class="form-control" id="catName" placeholder="Ví dụ: Thức ăn cho chó">
+        </div>
+        <div class="form-group">
+          <label for="catDesc">Mô tả</label>
+          <textarea class="form-control" id="catDesc" rows="3" placeholder="Mô tả danh mục"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeCategoryModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="saveCategory()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let categories = [];
+
+    async function loadCategories() {
+      try {
+        const res = await AdminApp.api('/categories');
+        if (res && res.success) {
+          categories = res.data;
+          renderCategories();
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function renderCategories() {
+      const tbody = document.getElementById('categoryTable');
+      if (!categories || categories.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><p>Không có danh mục</p></td></tr>';
+        return;
+      }
+      tbody.innerHTML = categories.map(c => `
+        <tr>
+          <td>${c.categoryId}</td>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.description || '-'}</td>
+          <td><button class="btn btn-sm btn-secondary" onclick="editCategory(${c.categoryId})">Sửa</button> <button class="btn btn-sm btn-danger" onclick="deleteCategory(${c.categoryId})">Xóa</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function openCategoryModal(cat) {
+      document.getElementById('editCategoryId').value = cat ? cat.categoryId || '' : '';
+      document.getElementById('catModalTitle').textContent = cat ? 'Sửa danh mục' : 'Thêm danh mục';
+      document.getElementById('catName').value = cat ? cat.name || '' : '';
+      document.getElementById('catDesc').value = cat ? cat.description || '' : '';
+      document.getElementById('categoryModal').classList.add('show');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.remove('show');
+    }
+
+    function editCategory(id) {
+      const cat = categories.find(c => c.categoryId === id);
+      if (cat) openCategoryModal(cat);
+    }
+
+    async function deleteCategory(id) {
+      if (!confirm('Bạn có chắc muốn xóa danh mục này?')) return;
+      try {
+        const res = await AdminApp.api(`/admin/categories/${id}`, { method: 'DELETE' });
+        if (res && res.success) {
+          await loadCategories();
+          AdminApp.showAlert(document.getElementById('alertArea'), 'Đã xóa danh mục', 'success');
+        } else {
+          AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi xóa');
+        }
+      } catch (e) {
+        AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối');
+      }
+    }
+
+    async function saveCategory() {
+      const id = document.getElementById('editCategoryId').value;
+      const body = {
+        name: document.getElementById('catName').value.trim(),
+        description: document.getElementById('catDesc').value.trim()
+      };
+      try {
+        let res;
+        if (id) {
+          res = await AdminApp.api(`/admin/categories/${id}`, { method: 'PUT', body: JSON.stringify(body) });
+        } else {
+          res = await AdminApp.api('/admin/categories', { method: 'POST', body: JSON.stringify(body) });
+        }
+        if (res && res.success) {
+          closeCategoryModal();
+          await loadCategories();
+          AdminApp.showAlert(document.getElementById('alertArea'), id ? 'Đã cập nhật danh mục' : 'Đã thêm danh mục', 'success');
+        } else {
+          AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi lưu');
+        }
+      } catch (e) {
+        AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadCategories);
+  </script>
+</body>
+</html>
+

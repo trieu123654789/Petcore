@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thống kê — PetCore Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/admin/css/admin-theme.css">
+</head>
+<body>
+  <div class="admin-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span>Pet<span class="copper">Core</span></span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Tổng quan</div>
+        <a href="dashboard"><i class="bi bi-grid-1x2-fill nav-icon"></i> Dashboard</a>
+        <div class="nav-label">Quản lý</div>
+        <a href="products"><i class="bi bi-box-seam-fill nav-icon"></i> Sản phẩm</a>
+        <a href="categories"><i class="bi bi-tags-fill nav-icon"></i> Danh mục</a>
+        <a href="brands"><i class="bi bi-award-fill nav-icon"></i> Thương hiệu</a>
+        <a href="orders"><i class="bi bi-receipt-cutoff nav-icon"></i> Đơn hàng</a>
+        <a href="users"><i class="bi bi-people-fill nav-icon"></i> Người dùng</a>
+        <a href="coupons"><i class="bi bi-ticket-perforated-fill nav-icon"></i> Mã giảm giá</a>
+        <a href="reviews"><i class="bi bi-star-fill nav-icon"></i> Đánh giá</a>
+        <a href="notifications"><i class="bi bi-bell-fill nav-icon"></i> Thông báo</a>
+        <a href="shipping"><i class="bi bi-truck"></i> Vận chuyển</a>
+        <div class="nav-label">Dữ liệu</div>
+        <a href="rag"><i class="bi bi-journal-text nav-icon"></i> Cơ sở tri thức (RAG)</a>
+        <a href="stats" class="active"><i class="bi bi-bar-chart-line-fill nav-icon"></i> Thống kê</a>
+        <a href="care-schedules"><i class="bi bi-calendar-check-fill nav-icon"></i> Lịch chăm sóc</a>
+      </nav>
+      <div class="sidebar-footer"><a href="#" id="logoutBtn">&#10179; Đăng xuất</a></div>
+    </aside>
+    <div class="sidebar-overlay"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle">&#9776;</button>
+        <h2>Thống kê</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-avatar">
+          <div class="avatar-circle">A</div>
+          <span class="admin-name">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="date-range">
+            <label style="font-size:0.78rem;font-weight:600;color:var(--stone)">Từ:</label>
+            <input type="date" id="fromDate">
+            <label style="font-size:0.78rem;font-weight:600;color:var(--stone)">Đến:</label>
+            <input type="date" id="toDate">
+            <button class="btn btn-sm btn-primary" onclick="loadStats()">Xem</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon ink">&#9776;</div>
+            <div class="stat-info">
+              <h3 id="statTotalOrders">-</h3>
+              <p>Tổng đơn hàng</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon stone">&#36;</div>
+            <div class="stat-info">
+              <h3 id="statTotalRevenue">-</h3>
+              <p>Doanh thu</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon sage">&#9783;</div>
+            <div class="stat-info">
+              <h3 id="statNewUsers">-</h3>
+              <p>Người dùng mới</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon copper">&#9733;</div>
+            <div class="stat-info">
+              <h3 id="statChatSessions">-</h3>
+              <p>Chatbot</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header">Doanh thu theo ngày</div>
+            <div class="card-body">
+              <div class="chart-bar-group" id="revenueChart"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header">Trạng thái đơn hàng</div>
+            <div class="card-body">
+              <div class="pie-chart" id="orderPie"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mt-2">
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header">Sản phẩm bán chạy</div>
+            <div class="card-body">
+              <table>
+                <thead><tr><th>#</th><th>Sản phẩm</th><th>Đã bán</th></tr></thead>
+                <tbody id="topProducts"><tr><td colspan="3" class="empty-state"><p>Đang tải...</p></td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header">Thống kê Chatbot</div>
+            <div class="card-body">
+              <table>
+                <thead><tr><th>Chỉ số</th><th>Giá trị</th></tr></thead>
+                <tbody id="chatbotStats"><tr><td colspan="2" class="empty-state"><p>Đang tải...</p></td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    async function loadStats() {
+      const from = document.getElementById('fromDate').value;
+      const to = document.getElementById('toDate').value;
+      if (!from || !to) return;
+
+      document.getElementById('revenueChart').innerHTML = '<p style="color:var(--stone);text-align:center;width:100%;padding-top:60px">Đang tải...</p>';
+      document.getElementById('orderPie').innerHTML = '<p style="color:var(--stone);text-align:center;width:100%">Đang tải...</p>';
+
+      try {
+        const [revRes, dailyRes, topRes, orderRes, userRes, chatRes] = await Promise.all([
+          AdminApp.api(`/admin/stats/revenue?from=${from}&to=${to}`),
+          AdminApp.api(`/admin/stats/revenue-daily?from=${from}&to=${to}`),
+          AdminApp.api(`/admin/stats/top-products?limit=10&from=${from}&to=${to}`),
+          AdminApp.api(`/admin/stats/order-counts?from=${from}&to=${to}`),
+          AdminApp.api(`/admin/stats/new-users?from=${from}&to=${to}`),
+          AdminApp.api(`/admin/stats/chatbot?from=${from}&to=${to}`)
+        ]);
+
+        if (revRes && revRes.success && revRes.data) {
+          document.getElementById('statTotalRevenue').textContent = AdminApp.formatCurrency(revRes.data.totalRevenue || 0);
+        }
+
+        if (dailyRes && dailyRes.success && dailyRes.data) {
+          renderRevenueChart(dailyRes.data, revRes?.data?.totalRevenue || 0);
+        }
+
+        if (orderRes && orderRes.success && orderRes.data) {
+          const counts = orderRes.data;
+          const totalOrders = Object.values(counts).reduce((s, v) => s + v, 0);
+          document.getElementById('statTotalOrders').textContent = totalOrders;
+          const arr = Object.entries(counts).map(([status, count]) => ({ status, count }));
+          renderOrderPie(arr);
+        }
+
+        if (userRes && userRes.success) {
+          document.getElementById('statNewUsers').textContent = userRes.data || 0;
+        }
+
+        if (chatRes && chatRes.success && chatRes.data) {
+          const cd = chatRes.data;
+          document.getElementById('statChatSessions').textContent = cd.sessionCount || 0;
+          renderChatbotStats(cd);
+        }
+
+        if (topRes && topRes.success && topRes.data) {
+          renderTopProducts(topRes.data || []);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderRevenueChart(dailyData, totalRevenue) {
+      const container = document.getElementById('revenueChart');
+      if (!dailyData || dailyData.length === 0) {
+        container.innerHTML = '<p style="color:var(--stone);font-size:0.85rem;text-align:center;padding:40px 0">Chưa có dữ liệu doanh thu</p>';
+        return;
+      }
+      const maxRev = Math.max(...dailyData.map(d => Number(d.revenue) || 0), 1);
+      const barH = 130;
+      const barW = Math.max(20, Math.min(40, Math.floor(460 / dailyData.length) - 4));
+      const bars = dailyData.map(d => {
+        const rev = Number(d.revenue) || 0;
+        const h = Math.max(4, (rev / maxRev) * barH);
+        const dateStr = d.date.length > 5 ? d.date.substring(5) : d.date;
+        return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <span style="font-size:0.65rem;color:var(--stone);white-space:nowrap">${AdminApp.formatCurrency(rev)}</span>
+          <div style="width:${barW}px;height:${h}px;background:var(--copper);border-radius:4px 4px 0 0;transition:height .4s"></div>
+          <span style="font-size:0.6rem;color:var(--stone)">${dateStr}</span>
+        </div>`;
+      }).join('');
+      container.innerHTML = `
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:12px 0;min-height:${barH + 60}px;overflow-x:auto">
+          ${bars}
+        </div>
+        <div style="text-align:center;border-top:1px solid var(--line);padding-top:10px;margin-top:4px">
+          <span style="font-size:0.9rem;font-weight:600;color:var(--ink)">Tổng: ${AdminApp.formatCurrency(totalRevenue)}</span>
+        </div>`;
+    }
+
+    function renderOrderPie(counts) {
+      const container = document.getElementById('orderPie');
+      if (!Array.isArray(counts) || counts.length === 0) {
+        container.innerHTML = '<p style="color:var(--stone);font-size:0.85rem">Chưa có dữ liệu</p>';
+        return;
+      }
+      const statusLabels = { PENDING: 'Chờ xác nhận', CONFIRMED: 'Đã xác nhận', SHIPPING: 'Đang giao', COMPLETED: 'Hoàn thành', CANCELLED: 'Đã hủy' };
+      const colors = { PENDING: '#f1c40f', CONFIRMED: '#3498db', SHIPPING: '#b8703f', COMPLETED: '#5b6b4d', CANCELLED: '#c0392b' };
+      const total = counts.reduce((s, c) => s + (c.count || c.total || 0), 0);
+      let offset = 0;
+      const grad = counts.map(c => {
+        const pct = ((c.count || c.total || 0) / total) * 100;
+        const seg = `${colors[c.status || c.name] || '#ccc'} ${offset}% ${offset + pct}%`;
+        offset += pct;
+        return seg;
+      }).join(', ');
+      container.innerHTML = `
+        <div class="pie-visual" style="background: conic-gradient(${grad})"></div>
+        <div class="pie-legend">
+          ${counts.map(c => `
+            <div class="pie-legend-item">
+              <span class="pie-dot" style="background:${colors[c.status || c.name] || '#ccc'}"></span>
+              ${statusLabels[c.status || c.name] || c.status || c.name} (${c.count || c.total || 0})
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderTopProducts(products) {
+      const tbody = document.getElementById('topProducts');
+      if (!products || products.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="empty-state"><p>Không có dữ liệu</p></td></tr>';
+        return;
+      }
+      tbody.innerHTML = products.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${p.name || p.productName || 'SP#' + (p.productId || '')}</td>
+          <td><strong>${p.totalQuantity || 0}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderChatbotStats(stats) {
+      const tbody = document.getElementById('chatbotStats');
+      const rows = [
+        { label: 'Tổng phiên', value: stats.sessionCount || 0 },
+        { label: 'Tổng tin nhắn', value: stats.messageCount || 0 }
+      ];
+      tbody.innerHTML = rows.map(r => `
+        <tr><td>${r.label}</td><td><strong>${r.value}</strong></td></tr>
+      `).join('');
+    }
+
+    function initDates() {
+      const today = new Date();
+      const start = new Date();
+      start.setDate(today.getDate() - 30);
+      document.getElementById('fromDate').value = start.toISOString().split('T')[0];
+      document.getElementById('toDate').value = today.toISOString().split('T')[0];
+      loadStats();
+    }
+
+    document.addEventListener('DOMContentLoaded', initDates);
+  </script>
+</body>
+</html>
+

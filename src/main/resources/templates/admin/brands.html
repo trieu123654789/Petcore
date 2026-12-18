@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thương hiệu — PetCore Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/admin/css/admin-theme.css">
+</head>
+<body>
+  <div class="admin-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span>Pet<span class="copper">Core</span></span></div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Tổng quan</div>
+        <a href="dashboard"><i class="bi bi-grid-1x2-fill nav-icon"></i> Dashboard</a>
+        <div class="nav-label">Quản lý</div>
+        <a href="products"><i class="bi bi-box-seam-fill nav-icon"></i> Sản phẩm</a>
+        <a href="categories"><i class="bi bi-tags-fill nav-icon"></i> Danh mục</a>
+        <a href="brands" class="active"><i class="bi bi-award-fill nav-icon"></i> Thương hiệu</a>
+        <a href="orders"><i class="bi bi-receipt-cutoff nav-icon"></i> Đơn hàng</a>
+        <a href="users"><i class="bi bi-people-fill nav-icon"></i> Người dùng</a>
+        <a href="coupons"><i class="bi bi-ticket-perforated-fill nav-icon"></i> Mã giảm giá</a>
+        <a href="reviews"><i class="bi bi-star-fill nav-icon"></i> Đánh giá</a>
+        <a href="notifications"><i class="bi bi-bell-fill nav-icon"></i> Thông báo</a>
+        <a href="shipping"><i class="bi bi-truck"></i> Vận chuyển</a>
+        <div class="nav-label">Dữ liệu</div>
+        <a href="rag"><i class="bi bi-journal-text nav-icon"></i> Cơ sở tri thức (RAG)</a>
+        <a href="stats"><i class="bi bi-bar-chart-line-fill nav-icon"></i> Thống kê</a>
+        <a href="care-schedules"><i class="bi bi-calendar-check-fill nav-icon"></i> Lịch chăm sóc</a>
+      </nav>
+      <div class="sidebar-footer"><a href="#" id="logoutBtn">&#10179; Đăng xuất</a></div>
+    </aside>
+    <div class="sidebar-overlay"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle">&#9776;</button>
+        <h2>Thương hiệu</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="admin-avatar">
+          <div class="avatar-circle">A</div>
+          <span class="admin-name">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div id="alertArea"></div>
+      <div class="toolbar">
+        <div class="toolbar-left"></div>
+        <div class="toolbar-right">
+          <button class="btn btn-primary" onclick="openBrandModal()">+ Thêm thương hiệu</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body p-0 table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Tên thương hiệu</th><th>Xuất xứ</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="brandTable"><tr><td colspan="4" class="empty-state"><p>Đang tải...</p></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="brandModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="brandModalTitle">Thêm thương hiệu</h3>
+        <button class="modal-close" onclick="closeBrandModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editBrandId">
+        <div class="form-group">
+          <label for="brandName">Tên thương hiệu</label>
+          <input type="text" class="form-control" id="brandName" placeholder="Ví dụ: Royal Canin">
+        </div>
+        <div class="form-group">
+          <label for="brandOrigin">Xuất xứ</label>
+          <input type="text" class="form-control" id="brandOrigin" placeholder="Ví dụ: Pháp">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeBrandModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="saveBrand()">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let brands = [];
+
+    async function loadBrands() {
+      try {
+        const res = await AdminApp.api('/brands');
+        if (res && res.success) {
+          brands = res.data;
+          renderBrands();
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function renderBrands() {
+      const tbody = document.getElementById('brandTable');
+      if (!brands || brands.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><p>Không có thương hiệu</p></td></tr>';
+        return;
+      }
+      tbody.innerHTML = brands.map(b => `
+        <tr>
+          <td>${b.brandId}</td>
+          <td><strong>${b.name}</strong></td>
+          <td>${b.origin || '-'}</td>
+          <td><button class="btn btn-sm btn-secondary" onclick="editBrand(${b.brandId})">Sửa</button> <button class="btn btn-sm btn-danger" onclick="deleteBrand(${b.brandId})">Xóa</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function openBrandModal(brand) {
+      document.getElementById('editBrandId').value = brand ? brand.brandId || '' : '';
+      document.getElementById('brandModalTitle').textContent = brand ? 'Sửa thương hiệu' : 'Thêm thương hiệu';
+      document.getElementById('brandName').value = brand ? brand.name || '' : '';
+      document.getElementById('brandOrigin').value = brand ? brand.origin || '' : '';
+      document.getElementById('brandModal').classList.add('show');
+    }
+
+    function closeBrandModal() {
+      document.getElementById('brandModal').classList.remove('show');
+    }
+
+    function editBrand(id) {
+      const brand = brands.find(b => b.brandId === id);
+      if (brand) openBrandModal(brand);
+    }
+
+    async function deleteBrand(id) {
+      if (!confirm('Bạn có chắc muốn xóa thương hiệu này?')) return;
+      try {
+        const res = await AdminApp.api(`/admin/brands/${id}`, { method: 'DELETE' });
+        if (res && res.success) {
+          await loadBrands();
+          AdminApp.showAlert(document.getElementById('alertArea'), 'Đã xóa thương hiệu', 'success');
+        } else {
+          AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi xóa');
+        }
+      } catch (e) {
+        AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối');
+      }
+    }
+
+    async function saveBrand() {
+      const id = document.getElementById('editBrandId').value;
+      const body = {
+        name: document.getElementById('brandName').value.trim(),
+        origin: document.getElementById('brandOrigin').value.trim()
+      };
+      try {
+        let res;
+        if (id) {
+          res = await AdminApp.api(`/admin/brands/${id}`, { method: 'PUT', body: JSON.stringify(body) });
+        } else {
+          res = await AdminApp.api('/admin/brands', { method: 'POST', body: JSON.stringify(body) });
+        }
+        if (res && res.success) {
+          closeBrandModal();
+          await loadBrands();
+          AdminApp.showAlert(document.getElementById('alertArea'), id ? 'Đã cập nhật thương hiệu' : 'Đã thêm thương hiệu', 'success');
+        } else {
+          AdminApp.showAlert(document.getElementById('alertArea'), res ? res.message : 'Lỗi lưu');
+        }
+      } catch (e) {
+        AdminApp.showAlert(document.getElementById('alertArea'), 'Lỗi kết nối');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadBrands);
+  </script>
+</body>
+</html>
+

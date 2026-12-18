@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập — PetCore Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/css/admin-theme.css">
+  <style>
+    body { background: var(--paper); display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 1rem; }
+    .login-card { background: var(--paper-soft); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); padding: 2.5rem; width: 100%; max-width: 420px; }
+    .login-logo { text-align: center; margin-bottom: 1.5rem; }
+    .login-logo h1 { font-family: var(--display-font); font-size: 1.8rem; font-weight: 600; color: var(--ink); margin: 0; }
+    .login-logo .copper { color: var(--copper); }
+    .login-logo p { font-size: 0.82rem; color: var(--stone); margin: 0.25rem 0 0; }
+    .login-card .form-group { margin-bottom: 1.25rem; }
+    .login-card .form-group label { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--stone); margin-bottom: 0.4rem; display: block; }
+    .login-card .form-control { background: var(--paper); }
+    .login-card .btn-primary { width: 100%; padding: 0.7rem; justify-content: center; }
+    .login-error { font-size: 0.85rem; color: #c0392b; text-align: center; margin-bottom: 1rem; padding: 0.5rem; background: rgba(192,57,43,0.08); border-radius: var(--radius-sm); display: none; }
+    .login-footer { text-align: center; margin-top: 1.5rem; font-size: 0.82rem; color: var(--stone); }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-logo">
+      <h1>Pet<span class="copper">Core</span></h1>
+      <p>Quản trị hệ thống</p>
+    </div>
+    <div id="errorMsg" class="login-error"></div>
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" class="form-control" placeholder="admin@petcore.vn" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Mật khẩu</label>
+        <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary" id="loginBtn">
+        <span id="loginText">Đăng nhập</span>
+        <span id="loginSpinner" class="loading" style="display:none"></span>
+      </button>
+    </form>
+    <div class="login-footer">
+      &copy; 2026 PetCore. Tất cả quyền được bảo lưu.
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const errorEl = document.getElementById('errorMsg');
+      const btn = document.getElementById('loginBtn');
+      const text = document.getElementById('loginText');
+      const spinner = document.getElementById('loginSpinner');
+
+      errorEl.style.display = 'none';
+      btn.disabled = true;
+      text.textContent = 'Đang đăng nhập...';
+      spinner.style.display = 'inline-block';
+
+      try {
+        const result = await AdminApp.login(email, password);
+        if (result.success) {
+          window.location.href = 'dashboard';
+        } else {
+          errorEl.textContent = result.message || 'Email hoặc mật khẩu không đúng';
+          errorEl.style.display = 'block';
+        }
+      } catch (err) {
+        errorEl.textContent = 'Lỗi kết nối đến máy chủ';
+        errorEl.style.display = 'block';
+      }
+
+      btn.disabled = false;
+      text.textContent = 'Đăng nhập';
+      spinner.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
+
